@@ -1,0 +1,88 @@
+---
+import BrandLogo from "@/components/BrandLogo.astro";
+import { rutas } from "@/lib/rutas";
+import { whatsappUrl } from "@/lib/whatsapp";
+import type { CategoriaPublica } from "@/types/catalogo";
+
+interface Props {
+  categorias: CategoriaPublica[];
+}
+
+const { categorias } = Astro.props;
+const whatsapp = whatsappUrl();
+const year = new Date().getFullYear();
+
+const columnas = [
+  {
+    titulo: "Colección",
+    enlaces: [
+      { label: "Novedades", href: rutas.novedades },
+      ...categorias.map((c) => ({
+        label: c.nombre,
+        href: rutas.categoria(c.slug),
+      })),
+    ],
+  },
+  {
+    titulo: "NEEMA",
+    enlaces: [
+      { label: "Nosotros", href: rutas.nosotros },
+      { label: "Contacto", href: rutas.contacto },
+    ],
+  },
+  {
+    titulo: "Pedidos",
+    enlaces: [
+      { label: "Cómo comprar", href: `${rutas.inicio}#como-comprar` },
+      { label: "Tu bolsa", href: rutas.bolsa },
+      ...(whatsapp
+        ? [{ label: "WhatsApp", href: whatsapp, external: true }]
+        : []),
+    ],
+  },
+];
+---
+
+<footer class="bg-inverse text-inverse-foreground">
+  <div class="container-site py-16 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-[1fr_auto] lg:gap-24">
+      <div>
+        <a href={rutas.inicio} class="inline-flex" aria-label="NEEMA, inicio">
+          <BrandLogo class="h-8" label="" />
+        </a>
+      </div>
+
+      <nav
+        aria-label="Pie de página"
+        class="grid grid-cols-2 gap-10 sm:grid-cols-3 sm:gap-16"
+      >
+        {columnas.map((columna) => (
+          <div>
+            <h2 class="text-label text-inverse-muted uppercase">
+              {columna.titulo}
+            </h2>
+            <ul class="mt-5 space-y-3">
+              {columna.enlaces.map((enlace) => (
+                <li>
+                  <a
+                    href={enlace.href}
+                    class="inline-flex min-h-6 items-center text-sm underline-offset-4 hover:underline"
+                    {...("external" in enlace && enlace.external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    {enlace.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+
+    <p class="mt-16 border-t border-white/10 pt-6 text-xs text-inverse-muted">
+      © {year} <span translate="no">NEEMA</span>. Todos los derechos reservados.
+    </p>
+  </div>
+</footer>

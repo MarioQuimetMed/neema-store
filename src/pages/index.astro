@@ -1,16 +1,120 @@
 ---
+import logo from "@/assets/brand/neema-logo.png";
+import ProductGrid from "@/components/catalogo/ProductGrid.astro";
+import BrandBand from "@/components/inicio/BrandBand.astro";
+import CategoryTiles, {
+  type Tile,
+} from "@/components/inicio/CategoryTiles.astro";
+import HomeHero from "@/components/inicio/HomeHero.astro";
+import HowToBuy from "@/components/inicio/HowToBuy.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { slugsDeRama } from "@/lib/categorias";
+import { rutas } from "@/lib/rutas";
+import { getCategorias, getProductos } from "@/services/catalogo";
+
+/** Grilla de novedades: dos filas de 4 en escritorio (docs/PAGES.md §5.1). */
+const NOVEDADES = 8;
+
+const [categorias, productos] = await Promise.all([
+  getCategorias(),
+  getProductos(),
+]);
+
+// La API entrega los productos más nuevos primero. El hero prefiere una
+// prenda que se pueda pedir.
+const portada =
+  productos.find((p) => p.imagenUrl && p.disponible) ??
+  productos.find((p) => p.imagenUrl);
+const imagenHero = portada
+  ? { url: portada.imagenUrl!, alt: portada.nombre }
+  : null;
+
+// Categorías raíz con productos; la imagen es la portada más nueva de su rama
+// hasta que la categoría tenga imagen propia (docs/BACKEND.md §4.7).
+const tiles: Tile[] = categorias
+  .map((categoria) => {
+    const rama = slugsDeRama(categoria);
+    return {
+      categoria,
+      suyos: productos.filter((p) => rama.has(p.categoria.slug)),
+    };
+  })
+  .filter(({ suyos }) => suyos.length > 0)
+  .slice(0, 4)
+  .map(({ categoria, suyos }) => ({
+    nombre: categoria.nombre,
+    slug: categoria.slug,
+    imagenUrl: suyos.find((p) => p.imagenUrl)?.imagenUrl ?? null,
+  }));
+
+const novedades = productos.slice(0, NOVEDADES);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": new URL("/#organizacion", Astro.site).href,
+      name: "NEEMA",
+      url: Astro.site?.href,
+      logo: new URL(logo.src, Astro.site).href,
+    },
+    {
+      "@type": "WebSite",
+      name: "NEEMA",
+      url: Astro.site?.href,
+      inLanguage: "es-BO",
+      publisher: { "@id": new URL("/#organizacion", Astro.site).href },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${new URL(rutas.buscar, Astro.site).href}?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  description="NEEMA: prendas de corte limpio para todos los días, hechas en Bolivia. Elige la tuya y pídela por WhatsApp."
+  image={portada?.imagenUrl ?? undefined}
+  imageAlt={portada?.nombre}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <HomeHero imagen={imagenHero} />
+
+  {tiles.length >= 2 && <CategoryTiles tiles={tiles} />}
+
+  {novedades.length > 0 && (
+    <section
+      aria-labelledby="novedades-titulo"
+      class="container-site pb-16 md:pb-24 lg:pb-32"
+    >
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 id="novedades-titulo" class="text-heading">
+          Novedades
+        </h2>
+        <a
+          href={rutas.novedades}
+          class="text-sm font-medium underline underline-offset-4"
+        >
+          Ver todo<span class="sr-only"> en Novedades</span>
+        </a>
+      </div>
+      <div class="mt-8">
+        <ProductGrid productos={novedades} />
+      </div>
+    </section>
+  )}
+
+  <BrandBand />
+  <HowToBuy />
+</BaseLayout>
+
+<script>
+  import "@/scripts/reveal";
+</script>

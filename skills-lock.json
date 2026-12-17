@@ -1,0 +1,111 @@
+{
+  "skills": {
+    "accessibility": {
+      "computedHash": "",
+      "source": "addyosmani/web-quality-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "astro": {
+      "computedHash": "",
+      "source": "astrolicious/agent-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "astro-seo": {
+      "commit": "106fc68014b6275300b8206ad94b8facc1549577",
+      "computedHash": "dd97757ce600f8d8d6371e1f867d10ac9b85c61c2604d82b99e1dda6eb51393e",
+      "skillPath": "astro-seo/SKILL.md",
+      "source": "jdevalk/skills",
+      "sourceType": "github"
+    },
+    "astro-tailwind-best-practices": {
+      "commit": "e7d926d0d40af658800bba25e17c9ae4f50e5b5e",
+      "computedHash": "5bdc3caaf7f5108fd51b7ba5ae840a0c0ff14ac836ca846f822da00b0e9c8c33",
+      "skillPath": "skills/astro-tailwind-best-practices/SKILL.md",
+      "source": "Lexington-Themes/astro-skills",
+      "sourceType": "github"
+    },
+    "composition-patterns": {
+      "computedHash": "",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "frontend-design": {
+      "computedHash": "",
+      "source": "anthropics/skills",
+      "sourceType": "autoskills-registry"
+    },
+    "nodejs-backend-patterns": {
+      "computedHash": "",
+      "source": "wshobson/agents",
+      "sourceType": "autoskills-registry"
+    },
+    "nodejs-best-practices": {
+      "computedHash": "",
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "playwright-cli": {
+      "commit": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
+      "computedHash": "54c3f1e47b2566ecc3a2c1515823f77f4609edfe8029351924311dafc0d2ba66",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "react-best-practices": {
+      "computedHash": "",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "seo": {
+      "computedHash": "",
+      "source": "addyosmani/web-quality-skills",
+      "sourceType": "autoskills-registry"
+    },
+    "seo-audit": {
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "537ccf84d4a257cb1b6a9a3643fe56738632989768e1823ffe206ad1c64cd68a",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "tailwind-css-patterns": {
+      "computedHash": "",
+      "source": "giuseppe-trisciuoglio/developer-kit",
+      "sourceType": "autoskills-registry"
+    },
+    "typescript-advanced-types": {
+      "computedHash": "",
+      "source": "wshobson/agents",
+      "sourceType": "autoskills-registry"
+    },
+    "ui-ux-pro-max": {
+      "commit": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
+      "computedHash": "8d403d1d53310c6d3066e2395a1a2598c83855cafc6f3b61d56308bfb6d30e0e",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

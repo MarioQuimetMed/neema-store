@@ -1,0 +1,85 @@
+---
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  /** URL de la página n (la 1 sin número). */
+  hrefFor: (page: number) => string;
+}
+
+const { currentPage, lastPage, hrefFor } = Astro.props;
+
+/** 1 … 4 5 6 … 12: siempre la primera, la última y las vecinas. */
+function paginas(): (number | "…")[] {
+  const set = new Set([
+    1,
+    lastPage,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+  ]);
+  const lista = [...set]
+    .filter((p) => p >= 1 && p <= lastPage)
+    .sort((a, b) => a - b);
+  return lista.flatMap((p, i) =>
+    i > 0 && p - lista[i - 1]! > 1 ? ["…" as const, p] : [p],
+  );
+}
+
+const base =
+  "inline-flex size-11 items-center justify-center rounded-full text-sm tabular-nums transition-colors";
+---
+
+{lastPage > 1 && (
+  <nav aria-label="Paginación" class="flex items-center justify-center gap-1">
+    {currentPage > 1 ? (
+      <a
+        href={hrefFor(currentPage - 1)}
+        rel="prev"
+        class:list={[base, "hover:bg-muted"]}
+      >
+        <ChevronLeft className="size-5" strokeWidth={1.5} aria-hidden="true" />
+        <span class="sr-only">Página anterior</span>
+      </a>
+    ) : (
+      <span class:list={[base, "text-muted-foreground/50"]} aria-hidden="true">
+        <ChevronLeft className="size-5" strokeWidth={1.5} />
+      </span>
+    )}
+    {paginas().map((p) =>
+      p === "…" ? (
+        <span class:list={[base, "text-muted-foreground"]} aria-hidden="true">
+          …
+        </span>
+      ) : p === currentPage ? (
+        <span
+          aria-current="page"
+          class:list={[base, "bg-primary font-medium text-primary-foreground"]}
+        >
+          <span class="sr-only">Página </span>
+          {p}
+        </span>
+      ) : (
+        <a href={hrefFor(p)} class:list={[base, "hover:bg-muted"]}>
+          <span class="sr-only">Página </span>
+          {p}
+        </a>
+      ),
+    )}
+    {currentPage < lastPage ? (
+      <a
+        href={hrefFor(currentPage + 1)}
+        rel="next"
+        class:list={[base, "hover:bg-muted"]}
+      >
+        <ChevronRight className="size-5" strokeWidth={1.5} aria-hidden="true" />
+        <span class="sr-only">Página siguiente</span>
+      </a>
+    ) : (
+      <span class:list={[base, "text-muted-foreground/50"]} aria-hidden="true">
+        <ChevronRight className="size-5" strokeWidth={1.5} />
+      </span>
+    )}
+  </nav>
+)}

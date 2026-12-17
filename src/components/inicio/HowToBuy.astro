@@ -1,0 +1,44 @@
+---
+const pasos = [
+  {
+    titulo: "Elige",
+    texto: "Escoge tu prenda, el color y la talla, y agrégala a la bolsa.",
+  },
+  {
+    titulo: "Pide por WhatsApp",
+    texto:
+      "Envía tu pedido con un toque. Te confirmamos disponibilidad y precio.",
+  },
+  {
+    titulo: "Recibe",
+    texto: "Coordinamos contigo el pago y la entrega.",
+  },
+];
+---
+
+<!-- Responde de antemano cómo se compra sin checkout (docs/PAGES.md §5.1). -->
+<section
+  id="como-comprar"
+  aria-labelledby="como-comprar-titulo"
+  class="container-site section-y scroll-mt-16"
+>
+  <h2 id="como-comprar-titulo" class="text-heading">
+    Cómo comprar
+  </h2>
+  <ol class="mt-10 grid gap-10 border-t border-hairline pt-10 md:grid-cols-3 md:gap-8">
+    {pasos.map((paso, i) => (
+      <li>
+        <p
+          class="text-sm text-muted-foreground tabular-nums"
+          aria-hidden="true"
+        >
+          {String(i + 1).padStart(2, "0")}
+        </p>
+        <h3 class="mt-3 font-medium">{paso.titulo}</h3>
+        <p class="mt-2 max-w-[36ch] text-pretty text-muted-foreground">
+          {paso.texto}
+        </p>
+      </li>
+    ))}
+  </ol>
+</section>

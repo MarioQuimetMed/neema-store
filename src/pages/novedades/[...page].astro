@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import ProductGrid from "@/components/catalogo/ProductGrid.astro";
+import EmptyState from "@/components/ui/EmptyState.astro";
+import Pagination from "@/components/ui/Pagination.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { contarPrendas } from "@/lib/format";
+import { rutas } from "@/lib/rutas";
+import { LISTADO_PAGE_SIZE, getProductos } from "@/services/catalogo";
+import type { ProductoResumen } from "@/types/catalogo";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  // La API ya los entrega más nuevos primero.
+  return paginate(await getProductos(), { pageSize: LISTADO_PAGE_SIZE });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<ProductoResumen>;
+}
+
+const { page } = Astro.props;
+const hrefFor = (n: number) => `${rutas.novedades}${n > 1 ? `/${n}` : ""}`;
+const title =
+  page.currentPage > 1 ? `Novedades, página ${page.currentPage}` : "Novedades";
+---
+
+<BaseLayout
+  title={title}
+  description="Lo último que llegó a NEEMA. Elige tu prenda y pídela por WhatsApp."
+>
+  <div class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <header>
+      <h1 class="font-display text-title">Novedades</h1>
+      <p class="mt-3 text-sm text-muted-foreground tabular-nums">
+        {contarPrendas(page.total)}
+      </p>
+    </header>
+
+    <div class="mt-10 lg:mt-12">
+      {page.data.length > 0 ? (
+        <ProductGrid productos={page.data} eagerCount={4} />
+      ) : (
+        <EmptyState
+          title="Todavía no hay prendas publicadas"
+          description="Estamos preparando la colección. Vuelve pronto."
+        />
+      )}
+    </div>
+
+    <div class="mt-16">
+      <Pagination
+        currentPage={page.currentPage}
+        lastPage={page.lastPage}
+        hrefFor={hrefFor}
+      />
+    </div>
+  </div>
+</BaseLayout>

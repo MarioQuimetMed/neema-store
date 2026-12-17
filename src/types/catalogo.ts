@@ -1,0 +1,82 @@
+/*
+ * DTO públicos del catálogo (neema-backend/src/modules/tienda/catalogo-publico).
+ * Ver docs/BACKEND.md §2.
+ */
+
+/** Nodo del árbol de categorías visibles (hasta 3 niveles). */
+export interface CategoriaPublica {
+  id: number;
+  nombre: string;
+  /** Único en todo el catálogo; no cambia al renombrar. */
+  slug: string;
+  descripcion: string | null;
+  hijos: CategoriaPublica[];
+}
+
+export interface CategoriaResumen {
+  nombre: string;
+  slug: string;
+}
+
+/** Tarjeta de producto: GET /catalogo/producto. */
+export interface ProductoResumen {
+  id: number;
+  nombre: string;
+  slug: string;
+  marca: string | null;
+  categoria: CategoriaResumen;
+  /** Rango del precio de venta (BOB) entre sus variantes visibles. */
+  precioDesde: number;
+  precioHasta: number;
+  /** Alguna variante visible tiene stock en un almacén activo. */
+  disponible: boolean;
+  imagenUrl: string | null;
+}
+
+export interface ValorPublico {
+  id: number;
+  valor: string;
+  colorHex: string | null;
+}
+
+export interface OpcionPublica {
+  id: number;
+  /** "COLOR" | "TALLA" */
+  codigo: string;
+  nombre: string;
+  /** "GENERAL" en colores; "US", "EU", "ALFA"… en tallas. */
+  grupo: string;
+  valores: ValorPublico[];
+}
+
+export interface VariantePublica {
+  id: number;
+  sku: string;
+  disponible: boolean;
+  precio: number;
+  /** Un id de valor por opción, en el orden de `opciones`. */
+  valoresIds: number[];
+}
+
+/** `GET /catalogo/variante?ids=`: lo que cambia sin rebuild. */
+export type VarianteEnVivo = Pick<
+  VariantePublica,
+  "id" | "precio" | "disponible"
+>;
+
+export interface ImagenPublica {
+  url: string;
+  textoAlternativo: string | null;
+  /** null = imagen general; si no, la del color. */
+  opcionValorId: number | null;
+}
+
+/** Ficha de producto: GET /catalogo/producto/:slug. */
+export interface ProductoPublico extends Omit<ProductoResumen, "imagenUrl"> {
+  descripcion: string | null;
+  especificaciones: Record<string, string> | null;
+  guiaTallas: string | null;
+  opciones: OpcionPublica[];
+  variantes: VariantePublica[];
+  imagenes: ImagenPublica[];
+}

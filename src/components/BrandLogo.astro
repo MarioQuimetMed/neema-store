@@ -1,0 +1,36 @@
+---
+/*
+ * Logo original de NEEMA (DESIGN.md §El logo, ADR 0012 del admin).
+ * Los PNG son recortes del archivo de la marca: la luminancia pasó al canal
+ * alfa, sin redibujar las letras. Se usan como máscara y se pintan con
+ * `currentColor`: negro firma sobre claro o blanco sobre negro. Nunca se
+ * reemplaza por texto con una fuente parecida. Altura mínima: 20 px.
+ */
+import logo from "@/assets/brand/neema-logo.png";
+import monogram from "@/assets/brand/neema-monogram.png";
+
+const variants = {
+  wordmark: { src: logo.src, aspectRatio: "541 / 171" },
+  monogram: { src: monogram.src, aspectRatio: "137 / 163" },
+} as const;
+
+interface Props {
+  variant?: keyof typeof variants;
+  class?: string;
+  /** Texto alternativo; vacío si el logo es decorativo junto al nombre. */
+  label?: string;
+}
+
+const { variant = "wordmark", class: className, label = "NEEMA" } = Astro.props;
+const { src, aspectRatio } = variants[variant];
+const mask = `url(${src}) center / contain no-repeat`;
+---
+
+<span
+  role={label ? "img" : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : "true"}
+  translate="no"
+  class:list={["inline-block shrink-0 bg-current", className]}
+  style={{ aspectRatio, mask, WebkitMask: mask }}
+></span>

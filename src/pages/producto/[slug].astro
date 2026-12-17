@@ -1,0 +1,154 @@
+---
+import type { GetStaticPaths } from "astro";
+import { ChevronDown } from "lucide-react";
+import ProductGrid from "@/components/catalogo/ProductGrid.astro";
+import ProductDetail from "@/components/producto/ProductDetail";
+import Breadcrumb from "@/components/ui/Breadcrumb.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { mapLimit } from "@/lib/async";
+import { rutaHasta } from "@/lib/categorias";
+import { rutas } from "@/lib/rutas";
+import { getCategorias, getProducto, getProductos } from "@/services/catalogo";
+import type { ProductoPublico } from "@/types/catalogo";
+
+export const getStaticPaths = (async () => {
+  const productos = await getProductos();
+  // Pocas fichas en paralelo para no saturar el backend en Render.
+  const fichas = await mapLimit(productos, 4, (p) => getProducto(p.slug));
+  return fichas.map((producto) => ({
+    params: { slug: producto.slug },
+    props: { producto },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  producto: ProductoPublico;
+}
+
+const { producto } = Astro.props;
+const [arbol, todos] = await Promise.all([getCategorias(), getProductos()]);
+
+const breadcrumb = [
+  { label: "Inicio", href: rutas.inicio },
+  ...rutaHasta(arbol, producto.categoria.slug).map((c) => ({
+    label: c.nombre,
+    href: rutas.categoria(c.slug),
+  })),
+  { label: producto.nombre, href: rutas.producto(producto.slug) },
+];
+
+// "También te puede gustar": primero la misma categoría, luego lo más nuevo.
+const otros = todos.filter((p) => p.slug !== producto.slug);
+const relacionados = [
+  ...otros.filter((p) => p.categoria.slug === producto.categoria.slug),
+  ...otros.filter((p) => p.categoria.slug !== producto.categoria.slug),
+].slice(0, 4);
+
+const textoPlano = producto.descripcion?.replace(/\s+/g, " ").trim();
+const description = textoPlano
+  ? textoPlano.length > 155
+    ? `${textoPlano.slice(0, 154).trimEnd()}…`
+    : textoPlano
+  : `${producto.nombre} en NEEMA. Elige tu color y tu talla, y pídela por WhatsApp.`;
+
+// Las imágenes de ejemplo (data:) no sirven como imagen social.
+const imagenesPublicas = producto.imagenes
+  .map((i) => i.url)
+  .filter((u) => u.startsWith("http"));
+const especificaciones = Object.entries(producto.especificaciones ?? {});
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: producto.nombre,
+  description,
+  ...(imagenesPublicas.length > 0 && { image: imagenesPublicas }),
+  brand: { "@type": "Brand", name: producto.marca ?? "NEEMA" },
+  category: producto.categoria.nombre,
+  offers: {
+    "@type": "AggregateOffer",
+    priceCurrency: "BOB",
+    lowPrice: producto.precioDesde.toFixed(2),
+    highPrice: producto.precioHasta.toFixed(2),
+    offerCount: producto.variantes.length,
+    availability: producto.disponible
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock",
+    url: new URL(rutas.producto(producto.slug), Astro.site).href,
+  },
+};
+---
+
+<BaseLayout
+  title={producto.nombre}
+  description={description}
+  image={imagenesPublicas[0]}
+  imageAlt={producto.imagenes[0]?.textoAlternativo ?? producto.nombre}
+  ogType="product"
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <div class="container-site pt-6 pb-16 lg:pt-8 lg:pb-24">
+    <div class="mb-6 lg:mb-8">
+      <Breadcrumb items={breadcrumb} />
+    </div>
+
+    <ProductDetail client:load producto={producto}>
+      {(producto.descripcion || especificaciones.length > 0) && (
+        <div class="mt-10 divide-y divide-border border-y border-border">
+          {producto.descripcion && (
+            <details open class="group">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+                Descripción
+                <ChevronDown
+                  className="size-4 transition-transform group-open:rotate-180"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div class="space-y-3 pb-6 text-sm leading-relaxed text-muted-foreground">
+                {producto.descripcion.split(/\n{2,}/).map((parrafo) => (
+                  <p>{parrafo}</p>
+                ))}
+              </div>
+            </details>
+          )}
+          {especificaciones.length > 0 && (
+            <details class="group">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+                Detalles y cuidado
+                <ChevronDown
+                  className="size-4 transition-transform group-open:rotate-180"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </summary>
+              <dl class="grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-6 gap-y-3 pb-6 text-sm">
+                {especificaciones.map(([clave, valor]) => (
+                  <>
+                    <dt class="text-muted-foreground">{clave}</dt>
+                    <dd>{valor}</dd>
+                  </>
+                ))}
+              </dl>
+            </details>
+          )}
+        </div>
+      )}
+    </ProductDetail>
+
+    {relacionados.length > 0 && (
+      <section aria-labelledby="relacionados" class="mt-20 lg:mt-32">
+        <h2 id="relacionados" class="text-heading font-semibold">
+          También te puede gustar
+        </h2>
+        <div class="mt-8">
+          <ProductGrid productos={relacionados} />
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

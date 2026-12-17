@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+
+/*
+ * Sistema de diseño de NEEMA Store: ver DESIGN.md (fuente de verdad).
+ * Marca heredada de neema-frontend (ADR 0012): monocromo, sin acento.
+ * Solo tema claro. Los componentes usan solo estos tokens semánticos.
+ */
+
+@theme {
+  /* Sin la paleta por defecto de Tailwind: solo tokens de marca. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  /* Semánticos (contrastes calculados en DESIGN.md §Colors). */
+  --color-background: #f7f6f3; /* Marfil */
+  --color-foreground: #1c1c1c; /* Grafito, 15.8:1 sobre marfil */
+  --color-surface: #ffffff; /* Drawer, menús, inputs, chips */
+  --color-muted: #f1efeb; /* Placeholders de imagen, zonas secundarias */
+  --color-muted-foreground: #66635f; /* Gris cálido, 5.5:1 sobre marfil */
+  --color-primary: #080808; /* Negro firma: acción principal */
+  --color-primary-foreground: #ffffff; /* 20:1 */
+  --color-border: #e6e3de; /* Piedra: solo separadores decorativos */
+  --color-hairline: rgb(0 0 0 / 0.08); /* Chips, inputs, header con scroll */
+  --color-input: #85817b; /* Borde de campos y chips, 3.6:1 (WCAG 1.4.11) */
+  --color-ring: #080808; /* Foco */
+  --color-inverse: #080808; /* Bloques editoriales negros y footer */
+  --color-inverse-foreground: #f7f6f3; /* 18.5:1 */
+  --color-inverse-muted: #a8a49e; /* 8.1:1 sobre negro */
+  --color-success: #28734f; /* "Disponible", 5.3:1 */
+  --color-destructive: #b93838; /* "Agotado" y errores, 5.3:1 */
+
+  /* Tipografía (DESIGN.md §Typography). */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bodoni Moda Variable", "Times New Roman", serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  /* Escala editorial: móvil → escritorio con clamp(). Bodoni 400. */
+  --text-display: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem); /* 40 → 72 px */
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: clamp(2rem, 1.7rem + 1.2vw, 2.5rem); /* 32 → 40 px */
+  --text-title--line-height: 1.15;
+  --text-product: clamp(1.75rem, 1.6rem + 0.6vw, 2rem); /* 28 → 32 px */
+  --text-product--line-height: 1.2;
+  /* Interfaz: Geist. */
+  --text-heading: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); /* 20 → 24 px */
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.01em;
+  --text-lead: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem); /* 18 → 20 px */
+  --text-lead--line-height: 1.5;
+  --text-label: 0.75rem; /* 12 px, mayúsculas */
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.12em;
+
+  /* Layout (DESIGN.md §Layout). */
+  --container-site: 1440px;
+  --container-measure: 680px; /* ~68 caracteres */
+  --aspect-product: 4 / 5;
+
+  /* Movimiento (DESIGN.md §Motion). */
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-timing-function: var(--ease-out-soft);
+  --default-transition-duration: 150ms;
+}
+
+/* Contenedor del sitio: 1440 px, márgenes 16 / 24 / 40 px. */
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-site);
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Ritmo vertical entre secciones: 64 / 96 / 128 px. */
+@utility section-y {
+  padding-block: 4rem;
+  @variant md {
+    padding-block: 6rem;
+  }
+  @variant lg {
+    padding-block: 8rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply bg-background font-sans text-foreground;
+    color-scheme: light;
+    /* El header sticky (64 px) no tapa el foco ni los anclajes (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-dvh text-base leading-normal;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  .font-display {
+    font-optical-sizing: auto;
+    font-weight: 400;
+  }
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  ::selection {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@layer components {
+  /* Aparición al entrar en pantalla (DESIGN.md §Motion, src/scripts/reveal.ts). */
+  [data-reveal] {
+    transition:
+      opacity 400ms var(--ease-out-soft),
+      translate 400ms var(--ease-out-soft);
+  }
+  .reveal-pendiente {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  /* Botón principal (DESIGN.md button-primary): negro, pill, 48 px. */
+  .btn-primary {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-medium text-primary-foreground transition-[opacity,scale] hover:opacity-90 active:scale-[0.98];
+  }
+
+  /* Enlace del header (Geist 14 px 500). Activo / abierto: subrayado fino. */
+  .nav-link {
+    @apply inline-flex h-11 items-center rounded-full px-3 text-sm font-medium decoration-1 underline-offset-[6px];
+    &:hover,
+    &[aria-current="page"],
+    &[data-open] {
+      @apply underline;
+    }
+  }
+
+  /* Drawer del menú móvil (<dialog>), desde la izquierda. */
+  .mobile-drawer {
+    translate: -100% 0;
+    transition:
+      translate 250ms var(--ease-out-soft),
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+    &[open] {
+      translate: 0 0;
+    }
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0);
+      transition:
+        background-color 250ms var(--ease-out-soft),
+        overlay 250ms allow-discrete,
+        display 250ms allow-discrete;
+    }
+    &[open]::backdrop {
+      background-color: rgb(0 0 0 / 0.4);
+    }
+  }
+  @starting-style {
+    .mobile-drawer[open] {
+      translate: -100% 0;
+    }
+    .mobile-drawer[open]::backdrop {
+      background-color: rgb(0 0 0 / 0);
+    }
+  }
+
+  /* Drawer de la bolsa (<dialog>), desde la derecha. */
+  .bag-drawer {
+    translate: 100% 0;
+    transition:
+      translate 250ms var(--ease-out-soft),
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+    &[open] {
+      translate: 0 0;
+    }
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0);
+      transition:
+        background-color 250ms var(--ease-out-soft),
+        overlay 250ms allow-discrete,
+        display 250ms allow-discrete;
+    }
+    &[open]::backdrop {
+      background-color: rgb(0 0 0 / 0.4);
+    }
+  }
+  @starting-style {
+    .bag-drawer[open] {
+      translate: 100% 0;
+    }
+    .bag-drawer[open]::backdrop {
+      background-color: rgb(0 0 0 / 0);
+    }
+  }
+
+  /* La prenda recién agregada se marca un instante (DESIGN.md §AddToBag). */
+  .bag-line-added {
+    animation: bag-line-added 1.6s var(--ease-out-soft);
+  }
+  @keyframes bag-line-added {
+    from {
+      background-color: var(--color-muted);
+    }
+  }
+
+  /* Sin scroll de la página con un modal abierto. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}

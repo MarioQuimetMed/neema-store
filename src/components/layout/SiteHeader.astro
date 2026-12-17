@@ -1,0 +1,87 @@
+---
+import { Search } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo.astro";
+import { rutas } from "@/lib/rutas";
+import type { CategoriaPublica } from "@/types/catalogo";
+import BagButton from "./BagButton";
+import DesktopNav from "./DesktopNav";
+import MobileMenu from "./MobileMenu";
+
+interface Props {
+  categorias: CategoriaPublica[];
+}
+
+const { categorias } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-transparent transition-colors data-scrolled:border-hairline"
+>
+  <!-- El fondo semiopaco va aparte: un backdrop-filter en el header lo
+       convertiría en bloque contenedor del overlay fijo del mega-menú. -->
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 bg-background/85 backdrop-blur-md"
+  ></div>
+
+  <div class="container-site grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <div class="flex items-center">
+      <MobileMenu client:idle categorias={categorias} />
+      <a
+        href={rutas.inicio}
+        class="hidden py-2 lg:inline-flex"
+        aria-label="NEEMA, inicio"
+      >
+        <BrandLogo class="h-6" label="" />
+      </a>
+    </div>
+
+    <div class="flex justify-center">
+      <a
+        href={rutas.inicio}
+        class="inline-flex py-2 lg:hidden"
+        aria-label="NEEMA, inicio"
+      >
+        <BrandLogo class="h-5.5" label="" />
+      </a>
+      <DesktopNav
+        client:idle
+        categorias={categorias}
+        currentPath={currentPath}
+      />
+    </div>
+
+    <div class="flex items-center justify-end">
+      <a
+        href={rutas.buscar}
+        class="hidden size-11 items-center justify-center rounded-full transition-colors hover:bg-muted sm:inline-flex"
+      >
+        <Search className="size-5" strokeWidth={1.5} aria-hidden="true" />
+        <span class="sr-only">Buscar</span>
+      </a>
+      <BagButton client:idle />
+    </div>
+  </div>
+</header>
+
+<script>
+  // Hairline inferior solo con scroll (DESIGN.md §SiteHeader).
+  function watchScroll() {
+    const header = document.getElementById("site-header");
+    if (!header) return;
+    const update = () =>
+      header.toggleAttribute("data-scrolled", window.scrollY > 4);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener(
+      "astro:before-swap",
+      () => window.removeEventListener("scroll", update),
+      {
+        once: true,
+      },
+    );
+  }
+  document.addEventListener("astro:page-load", watchScroll);
+</script>

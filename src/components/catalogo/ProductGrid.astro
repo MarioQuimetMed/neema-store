@@ -1,0 +1,20 @@
+---
+import type { ProductoResumen } from "@/types/catalogo";
+import ProductCard from "./ProductCard.astro";
+
+interface Props {
+  productos: ProductoResumen[];
+  /** Cuántas tarjetas cargan sin lazy: la primera fila en escritorio. */
+  eagerCount?: number;
+}
+
+const { productos, eagerCount = 0 } = Astro.props;
+---
+
+<ul class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
+  {productos.map((producto, i) => (
+    <li>
+      <ProductCard producto={producto} eager={i < eagerCount} />
+    </li>
+  ))}
+</ul>

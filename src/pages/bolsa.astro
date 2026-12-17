@@ -1,0 +1,14 @@
+---
+import BagContents from "@/components/bolsa/BagContents";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<!-- Respaldo a pantalla completa del drawer (docs/PAGES.md §5.6). -->
+<BaseLayout title="Tu bolsa" noindex>
+  <div class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <h1 class="font-display text-title">Tu bolsa</h1>
+    <div class="mt-8 max-w-2xl border border-hairline bg-surface [&>div]:min-h-[50dvh]">
+      <BagContents client:load activa={true} />
+    </div>
+  </div>
+</BaseLayout>

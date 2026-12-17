@@ -1,0 +1,85 @@
+---
+import { rutas } from "@/lib/rutas";
+
+interface Props {
+  /** Foto 4:5 del hero; mientras no haya campaña, la portada más nueva. */
+  imagen?: { url: string; alt: string } | null;
+}
+
+const { imagen } = Astro.props;
+---
+
+<!-- DESIGN.md §Inicio: sobre marfil, una sola acción (Hick). -->
+<section class="container-site pt-10 pb-16 md:pt-14 md:pb-24 lg:pt-16 lg:pb-32">
+  <div class="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+    <div class={imagen ? "lg:col-span-7" : "lg:col-span-10"}>
+      <p class="text-label text-muted-foreground uppercase">
+        <span translate="no">NEEMA</span>
+      </p>
+      <video
+        data-clip-src="/videos/hero-neema.mp4"
+        poster="/videos/hero-neema.webp"
+        width="960"
+        height="400"
+        class="mt-5 block aspect-[12/5] h-auto w-full max-w-lg bg-muted object-cover"
+        preload="none"
+        muted
+        playsinline
+        aria-hidden="true"
+      ></video>
+      <h1 class="mt-5 font-display text-display text-balance">
+        Lo esencial, <em>bien</em> hecho.
+      </h1>
+      <p class="mt-6 max-w-measure text-lead text-pretty text-muted-foreground">
+        Prendas de corte limpio. Elige la tuya y pídela por WhatsApp.
+      </p>
+      <a href={rutas.novedades} class="btn-primary mt-10">
+        Ver colección
+      </a>
+    </div>
+
+    {imagen && (
+      <div class="-mx-4 md:mx-0 lg:col-span-5">
+        <img
+          src={imagen.url}
+          alt={imagen.alt}
+          width="800"
+          height="1000"
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="aspect-product w-full bg-muted object-cover"
+        />
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function actualizarClip() {
+    const clip = document.querySelector<HTMLVideoElement>(
+      "video[data-clip-src]",
+    );
+    if (!clip) return;
+
+    if (movimientoReducido.matches) {
+      if (clip.hasAttribute("src")) {
+        clip.removeAttribute("src");
+        clip.load();
+      }
+      return;
+    }
+
+    if (!clip.hasAttribute("src") && clip.dataset.clipSrc) {
+      clip.src = clip.dataset.clipSrc;
+      // Si el navegador bloquea la reproducción, queda el fotograma de portada.
+      void clip.play().catch(() => {});
+    }
+  }
+
+  document.addEventListener("astro:page-load", actualizarClip);
+  movimientoReducido.addEventListener("change", actualizarClip);
+</script>

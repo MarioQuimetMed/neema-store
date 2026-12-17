@@ -1,0 +1,58 @@
+---
+import { rutas } from "@/lib/rutas";
+
+export interface Tile {
+  nombre: string;
+  slug: string;
+  imagenUrl: string | null;
+}
+
+interface Props {
+  tiles: Tile[];
+}
+
+const { tiles } = Astro.props;
+const columnas =
+  tiles.length === 3
+    ? "md:grid-cols-3"
+    : tiles.length === 4
+      ? "lg:grid-cols-4"
+      : "";
+---
+
+<section
+  aria-labelledby="categorias-titulo"
+  class="container-site pb-16 md:pb-24 lg:pb-32"
+>
+  <h2 id="categorias-titulo" class="sr-only">
+    Categorías
+  </h2>
+  <ul
+    class={`grid grid-cols-2 gap-x-3 gap-y-8 lg:gap-x-6 ${columnas}`}
+    data-reveal
+  >
+    {tiles.map((tile) => (
+      <li>
+        <a href={rutas.categoria(tile.slug)} class="group block">
+          <div class="aspect-product overflow-hidden bg-muted">
+            {tile.imagenUrl && (
+              <img
+                src={tile.imagenUrl}
+                alt=""
+                width="800"
+                height="1000"
+                sizes="(min-width: 1024px) 33vw, 50vw"
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover"
+              />
+            )}
+          </div>
+          <p class="mt-4 text-heading underline-offset-4 group-hover:underline">
+            {tile.nombre}
+          </p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
