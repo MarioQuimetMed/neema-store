@@ -1,0 +1,10 @@
+{
+  // Sitio 100 % estático: Workers solo sirve los archivos de dist (sin adaptador SSR).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neema-store",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
