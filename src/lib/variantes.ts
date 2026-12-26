@@ -70,6 +70,24 @@ export function seleccionInicial(producto: ProductoPublico): Seleccion {
   return seleccion;
 }
 
+/**
+ * Con la talla ya elegida (p. ej. desde el filtro por talla), si el color
+ * sugerido está agotado en ella, el primero que la tiene.
+ */
+export function conColorDisponible(
+  producto: ProductoPublico,
+  variantes: VariantePublica[],
+  seleccion: Seleccion,
+): Seleccion {
+  const c = indiceColor(producto);
+  const hay = (id: number) =>
+    estadoValor(variantes, seleccion, c, id) === "disponible";
+  const actual = seleccion[c];
+  if (actual == null || hay(actual)) return seleccion;
+  const otro = producto.opciones[c]!.valores.find(({ id }) => hay(id));
+  return otro ? seleccion.map((id, i) => (i === c ? otro.id : id)) : seleccion;
+}
+
 /** Parámetro de URL de cada opción: `?color=negro&talla=m`. */
 const parametro = (codigo: string) => codigo.toLowerCase();
 
@@ -103,15 +121,34 @@ export function aplicarSeleccionAUrl(
   return url;
 }
 
-/** Imágenes del color elegido primero y luego las generales. */
-export function imagenesParaColor(
-  imagenes: ImagenPublica[],
+/**
+ * Imágenes del color elegido primero y luego las generales. Si no hay ninguna
+ * de las dos, las de los otros colores: es mejor que una ficha sin fotos, y la
+ * galería lo aclara (`sonDeOtroColor`).
+ */
+export function imagenesParaColor<T extends ImagenPublica>(
+  imagenes: T[],
   colorId: number | null,
-): ImagenPublica[] {
+): T[] {
   const delColor =
     colorId == null ? [] : imagenes.filter((i) => i.opcionValorId === colorId);
   const generales = imagenes.filter((i) => i.opcionValorId == null);
-  return delColor.length > 0 ? [...delColor, ...generales] : generales;
+  const propias = [...delColor, ...generales];
+  return propias.length > 0 ? propias : imagenes;
+}
+
+/** Si lo que muestra la galería son fotos de un color distinto al elegido. */
+export function sonDeOtroColor(
+  imagenes: ImagenPublica[],
+  colorId: number | null,
+): boolean {
+  return (
+    colorId != null &&
+    imagenes.length > 0 &&
+    imagenes.every(
+      (i) => i.opcionValorId != null && i.opcionValorId !== colorId,
+    )
+  );
 }
 
 export function rangoPrecios(variantes: VariantePublica[]) {

@@ -1,6 +1,7 @@
 ---
 import BrandLogo from "@/components/BrandLogo.astro";
 import { rutas } from "@/lib/rutas";
+import { tienda } from "@/lib/tienda";
 import { whatsappUrl } from "@/lib/whatsapp";
 import type { CategoriaPublica } from "@/types/catalogo";
 
@@ -28,6 +29,15 @@ const columnas = [
     enlaces: [
       { label: "Nosotros", href: rutas.nosotros },
       { label: "Contacto", href: rutas.contacto },
+      ...(tienda.instagram
+        ? [
+            {
+              label: "Instagram",
+              href: `https://www.instagram.com/${tienda.instagram}/`,
+              external: true,
+            },
+          ]
+        : []),
     ],
   },
   {
@@ -43,7 +53,7 @@ const columnas = [
 ];
 ---
 
-<footer class="bg-inverse text-inverse-foreground">
+<footer id="site-footer" class="bg-inverse text-inverse-foreground">
   <div class="container-site py-16 lg:py-20">
     <div class="grid gap-12 lg:grid-cols-[1fr_auto] lg:gap-24">
       <div>

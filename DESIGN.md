@@ -438,6 +438,7 @@ significa un componente React hidratado.
 | `CategoryMenu`                         | isla (`client:idle`)      | Mega-menú en escritorio y drawer en móvil, 3 niveles |
 | `ProductCard`                          | Astro                     | Imagen 4:5, nombre, precio, estado                   |
 | `ProductGrid`                          | Astro                     | Grilla responsive (ver Layout)                       |
+| `SizeFilter`                           | isla (`client:load`)      | Filtro por talla con stock en vivo                   |
 | `ProductGallery`                       | isla (`client:visible`)   | Imágenes filtradas por color                         |
 | `VariantPicker`                        | isla (`client:load`)      | Color y talla, con la variante resuelta              |
 | `LiveAvailability`                     | dentro de `VariantPicker` | Precio y disponibilidad en vivo                      |
@@ -459,8 +460,8 @@ significa un componente React hidratado.
   Geist 14 px 500, con subrayado fino en hover, página actual y panel abierto; a
   la derecha, búsqueda (enlace a `/buscar`, donde está el campo) y bolsa (icono
   - contador).
-- **Móvil:** menú a la izquierda (icono de 44 px), logo al centro y bolsa a la
-  derecha. La búsqueda está dentro del menú.
+- **Móvil:** menú a la izquierda (icono de 44 px), logo al centro, y lupa y bolsa
+  a la derecha, siempre visibles. El menú también lleva a la búsqueda.
 - El fondo semiopaco con blur va en una capa propia detrás del contenido: un
   `backdrop-filter` en el `<header>` lo haría bloque contenedor del overlay fijo
   del mega-menú.
@@ -490,14 +491,45 @@ significa un componente React hidratado.
   - nombre (Geist 14 px, 400, dos líneas como máximo);
   - precio (Geist 14 px 500, `tabular-nums`; si `precioDesde ≠ precioHasta`,
     "Desde Bs …");
-  - opcionalmente, las muestras de color (cuando el backend las entregue, ver
-    BACKEND.md).
+  - colores (`ColorDots`), si hay más de uno: muestras de 14 px con el borde de
+    las de la ficha, hasta 5 y luego "+2" en 12 px. Si a algún color le falta
+    `colorHex`, el texto "3 colores". Solo informan (la tarjeta ya es un enlace)
+    e incluyen los agotados, que la ficha señala. Los nombres van para lectores
+    de pantalla.
 - **Agotado:** la etiqueta "Agotado" en `label` sobre la esquina inferior
   izquierda de la imagen, en fondo blanco. La imagen no se oscurece.
 - Toda la tarjeta es **un solo enlace** a la ficha (área clicable completa, sin
   zonas muertas).
 - Solo la primera fila del primer listado de la página lleva `loading="eager"`;
   el resto, `lazy`.
+
+### ProductGallery (ficha)
+
+- Carrusel deslizable en móvil; en escritorio, la primera foto grande y el resto
+  en dos columnas. Proporción 4:5 y radio 0.
+- **Ampliar:** toda la foto es un botón, con el icono `Expand` abajo a la
+  izquierda. Abre la foto entera (`object-contain`) a pantalla completa sobre
+  `background` (`PhotoViewer`).
+  - Se pasa de foto deslizando, con los botones o con las flechas del teclado.
+  - Al pulsarla se acerca al doble en ese punto; otra pulsación la aleja.
+  - Se cierra con la X o Escape y se vuelve a la foto que se estaba viendo.
+- **Color sin fotos:** primero las del color, luego las generales. Si no hay
+  ninguna, se muestran las de otros colores con el aviso "Aún no hay fotos en
+  Negro. Las que ves son de otro color." bajo las opciones. En la bolsa esa línea
+  va sin foto.
+
+### SizeFilter (listados)
+
+- Chips pill de 44 px como los de la ficha, siempre a la vista (sin menú ni
+  drawer) entre las subcategorías y la grilla. Son casillas: se puede elegir más
+  de una talla. La elegida va en `primary`.
+- Si hay varios sistemas, un grupo por cada uno: "Talla" (letras) primero y luego
+  "Talla (EU)". Con una sola talla en el listado, el filtro no aparece.
+- Con filtro, una línea con `role="status"` ("5 prendas en talla M o L") y
+  "Quitar filtro" en texto subrayado. La grilla, la carga, el error y "Ver más
+  prendas" son los de la búsqueda (`LiveGrid`).
+- **Sin resultados:** "No quedan prendas en talla XL", con "Quitar filtro" a la
+  vista.
 
 ### VariantPicker (ficha)
 
@@ -513,8 +545,9 @@ significa un componente React hidratado.
 - **Variante resuelta:** se busca la que cumple
   `variantes[].valoresIds == [colorId, tallaId]` (en el orden de `opciones`). Se
   muestran su precio y su estado.
-- **Guía de tallas** (`guiaTallas`): enlace "Guía de tallas" que abre un diálogo
-  con el texto o la imagen.
+- **Guía de tallas** (`guiaTallas`): enlace "Guía de tallas" (44 px de alto) que
+  abre un diálogo con el texto o la imagen y, al final, "¿Dudas con tu talla?
+  Escríbenos por WhatsApp".
 - Controles con roles nativos: grupo de radios (`role="radiogroup"`), operables
   con flechas.
 
@@ -540,7 +573,8 @@ significa un componente React hidratado.
 - **Al agregar:** se abre el `BagDrawer` con el producto recién agregado
   resaltado (es el pico de la experiencia).
 - **En móvil:** barra inferior fija con el precio y el botón, visible cuando el
-  botón original sale de la pantalla.
+  botón original sale de la pantalla. Se retira al llegar al pie de página, para
+  no taparlo.
 
 ### BagDrawer y pedido por WhatsApp
 
@@ -557,6 +591,9 @@ significa un componente React hidratado.
 - **Al pedir:** se revalidan los precios y la disponibilidad en vivo. Si algo
   cambió, se marca en la línea y se pide confirmar. Después se abre `wa.me` con
   el mensaje armado.
+- **Todo agotado:** sin subtotal; "Consultar por WhatsApp" con la lista de prendas
+  y el enlace "Ver novedades". No se promete avisar si algo vuelve: la tienda no
+  sabe a quién avisar.
 - **Bolsa vacía:** "Tu bolsa está vacía" y el enlace "Ver colección".
 
 ### Breadcrumb
@@ -610,6 +647,8 @@ significa un componente React hidratado.
   lo acompaña, con borde `input` y texto de 16 px.
 - **Sugerencias:** enlaces en chip (`link-chip`), los mismos de las
   subcategorías: 44 px, `surface` y borde `hairline`.
+- Se busca por prenda, marca, categoría, color o talla, sin distinguir tildes ni
+  plurales.
 - Los resultados usan la grilla y la tarjeta del catálogo, de 24 en 24, con "Ver
   más prendas". El número de resultados se anuncia con `role="status"`; pasados
   6 s se avisa que la búsqueda tarda.

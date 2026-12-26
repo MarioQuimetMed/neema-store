@@ -43,8 +43,9 @@ export default defineConfig({
   },
 
   image: {
-    // Habilitar cuando las imágenes se sirvan desde R2 / dominio propio
-    // remotePatterns: [{ protocol: "https", hostname: "**.neema.com.bo" }],
+    // Las fotos vienen de R2 y su dominio lo decide el backend (R2_PUBLIC_URL).
+    // El sitio es estático: esto solo se usa en el build (docs/adr/0003).
+    remotePatterns: [{ protocol: "https" }],
   },
 
   vite: {

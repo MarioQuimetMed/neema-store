@@ -12,6 +12,8 @@ export interface BagLine {
   /** Precio vigente según la última revisión en vivo. */
   precio: number;
   imagenUrl: string | null;
+  /** Versión liviana de `imagenUrl`; puede desaparecer en otra publicación. */
+  miniaturaUrl?: string;
   /** Selección en la URL de la ficha ("?color=negro&talla=m"), para volver a ella. */
   query?: string;
   cantidad: number;

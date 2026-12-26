@@ -64,13 +64,14 @@ DTO: `dto/response/categoria-publica-response.dto.ts`.
 Listado paginado de tarjetas. Por defecto muestra primero los más nuevos
 (`order=DESC`, por id).
 
-| Query       | Tipo            | Notas                                                     |
-| ----------- | --------------- | --------------------------------------------------------- |
-| `page`      | int ≥ 1         | Por defecto 1                                             |
-| `limit`     | 1–50            | Por defecto 10                                            |
-| `order`     | `ASC` \| `DESC` | Por defecto `DESC`                                        |
-| `categoria` | slug (≤ 140)    | **Incluye las subcategorías**. Un slug desconocido da 404 |
-| `search`    | texto (≤ 100)   | Busca con `ILIKE` en nombre y marca                       |
+| Query       | Tipo            | Notas                                                                                                     |
+| ----------- | --------------- | --------------------------------------------------------------------------------------------------------- |
+| `page`      | int ≥ 1         | Por defecto 1                                                                                             |
+| `limit`     | 1–50            | Por defecto 10                                                                                            |
+| `order`     | `ASC` \| `DESC` | Por defecto `DESC`                                                                                        |
+| `categoria` | slug (≤ 140)    | **Incluye las subcategorías**. Un slug desconocido da 404                                                 |
+| `search`    | texto (≤ 100)   | Todas las palabras, en nombre, marca, categoría, color o talla; sin distinguir tildes, plurales ni género |
+| `talla`     | ids (≤ 20)      | Ids de valores de talla separados por comas: productos con stock en alguna                                |
 
 ```ts
 interface ProductoResumen {
@@ -83,6 +84,9 @@ interface ProductoResumen {
   precioHasta: number;
   disponible: boolean;
   imagenUrl: string | null; // portada: primero las imágenes generales
+  // De sus variantes visibles, con o sin stock; `orden` es dentro del grupo.
+  tallas: { id: number; valor: string; grupo: string; orden: number }[];
+  colores: { id: number; valor: string; colorHex: string | null }[]; // ídem, en orden
 }
 // data: { data: ProductoResumen[], meta: PageMeta }
 ```
@@ -173,15 +177,16 @@ hay algo que publicar. Se sirve con `Cache-Control: no-store` (`public/_headers`
 La estrategia está en [ADR 0001](adr/0001-estatico-con-islas-en-vivo.md): páginas
 estáticas más islas en vivo para el precio y la disponibilidad.
 
-| Momento                   | Endpoint                                | Para qué                                                           |
-| ------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
-| Build                     | `GET /categoria`                        | Menú, rutas `/categoria/[slug]`, breadcrumbs (ancestros por árbol) |
-| Build                     | `GET /producto?limit=50&page=n` (todas) | Rutas `/producto/[slug]` y listados por categoría                  |
-| Build                     | `GET /producto/:slug` (cada producto)   | Contenido de la ficha (texto, opciones, imágenes, JSON-LD)         |
-| En vivo (ficha)           | `GET /variante?ids=` (las de la ficha)  | Precio y disponibilidad actuales por variante                      |
-| En vivo (bolsa, al abrir) | `GET /variante?ids=` (todas las líneas) | Revalidar precio y disponibilidad antes de WhatsApp                |
-| Al cambiar el catálogo    | `POST /tienda/publicacion` (admin)      | Rebuild de la tienda con los productos y textos nuevos             |
-| En vivo (`/buscar`)       | `GET /producto?search=…`                | Búsqueda (no se puede prerenderizar)                               |
+| Momento                    | Endpoint                                | Para qué                                                           |
+| -------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| Build                      | `GET /categoria`                        | Menú, rutas `/categoria/[slug]`, breadcrumbs (ancestros por árbol) |
+| Build                      | `GET /producto?limit=50&page=n` (todas) | Rutas `/producto/[slug]` y listados por categoría                  |
+| Build                      | `GET /producto/:slug` (cada producto)   | Contenido de la ficha (texto, opciones, imágenes, JSON-LD)         |
+| En vivo (ficha)            | `GET /variante?ids=` (las de la ficha)  | Precio y disponibilidad actuales por variante                      |
+| En vivo (bolsa, al abrir)  | `GET /variante?ids=` (todas las líneas) | Revalidar precio y disponibilidad antes de WhatsApp                |
+| Al cambiar el catálogo     | `POST /tienda/publicacion` (admin)      | Rebuild de la tienda con los productos y textos nuevos             |
+| En vivo (filtro por talla) | `GET /producto?categoria=…&talla=…`     | Prendas con stock ahora en esas tallas                             |
+| En vivo (`/buscar`)        | `GET /producto?search=…`                | Búsqueda (no se puede prerenderizar)                               |
 
 Las llamadas desde el navegador son GET públicos **sin** `credentials` (el
 `fetch` por defecto no envía cookies a otro origen).
@@ -193,16 +198,16 @@ Las llamadas desde el navegador son GET públicos **sin** `credentials` (el
 
 Estado al 2026-12-06:
 
-| #   | Cambio                               | Estado                                                            |
-| --- | ------------------------------------ | ----------------------------------------------------------------- |
-| 4.1 | CORS para la tienda                  | Listo en código; falta cargar los orígenes en Render              |
-| 4.2 | Deploy hook                          | Hecho como botón manual "Publicar tienda" (ver abajo)             |
-| 4.3 | Precio y disponibilidad de variantes | **Hecho** y en uso en la ficha y la bolsa                         |
-| 4.4 | Listado de slugs para el build       | Pospuesto: con pocos productos basta paginar                      |
-| 4.5 | Tarjeta más rica                     | Pospuesto                                                         |
-| 4.6 | Orden y filtros del listado          | Descartado por ahora: se filtra en el navegador                   |
-| 4.7 | Imagen de categoría                  | Pospuesto                                                         |
-| 4.8 | Cache-Control                        | Descartado: Render no tiene CDN y la bolsa vería stock con atraso |
+| #   | Cambio                               | Estado                                                              |
+| --- | ------------------------------------ | ------------------------------------------------------------------- |
+| 4.1 | CORS para la tienda                  | Listo en código; falta cargar los orígenes en Render                |
+| 4.2 | Deploy hook                          | Hecho como botón manual "Publicar tienda" (ver abajo)               |
+| 4.3 | Precio y disponibilidad de variantes | **Hecho** y en uso en la ficha y la bolsa                           |
+| 4.4 | Listado de slugs para el build       | Pospuesto: con pocos productos basta paginar                        |
+| 4.5 | Tarjeta más rica                     | **Hechos** los colores; la segunda imagen, pospuesta                |
+| 4.6 | Orden y filtros del listado          | **Hecho** el filtro por talla; orden y color, descartados por ahora |
+| 4.7 | Imagen de categoría                  | Pospuesto                                                           |
+| 4.8 | Cache-Control                        | Descartado: Render no tiene CDN y la bolsa vería stock con atraso   |
 
 Lo que sigue es la propuesta original de cada punto, como referencia.
 
@@ -292,6 +297,8 @@ antes de `producto/:slug`.
 
 ### 4.5 Tarjeta más rica (opcional)
 
+> **Hechos los colores** (con `id`). La segunda imagen sigue pospuesta.
+
 Agregar a `ProductoResumen`:
 
 ```ts
@@ -307,6 +314,9 @@ imagenSecundariaUrl: string | null; // segunda imagen general, para el hover
   §ProductCard).
 
 ### 4.6 Orden y filtros del listado (opcional, fase 2)
+
+> **Hecho solo el filtro por talla**, con ids de valor (`?talla=201,213`): el
+> código se repite entre sistemas (US, EU…). El resto sigue sin hacerse.
 
 - `orden=recientes|precio-asc|precio-desc`: hoy solo se ordena por id.
 - `disponible=true`: ocultar agotados.

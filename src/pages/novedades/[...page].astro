@@ -1,24 +1,30 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
-import ProductGrid from "@/components/catalogo/ProductGrid.astro";
+import ProductList from "@/components/catalogo/ProductList.astro";
 import EmptyState from "@/components/ui/EmptyState.astro";
-import Pagination from "@/components/ui/Pagination.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { contarPrendas } from "@/lib/format";
 import { rutas } from "@/lib/rutas";
+import { tallasDeListado, type GrupoTallas } from "@/lib/tallas";
 import { LISTADO_PAGE_SIZE, getProductos } from "@/services/catalogo";
 import type { ProductoResumen } from "@/types/catalogo";
 
 export const getStaticPaths = (async ({ paginate }) => {
   // La API ya los entrega más nuevos primero.
-  return paginate(await getProductos(), { pageSize: LISTADO_PAGE_SIZE });
+  const productos = await getProductos();
+  return paginate(productos, {
+    props: { grupos: tallasDeListado(productos) },
+    pageSize: LISTADO_PAGE_SIZE,
+  });
 }) satisfies GetStaticPaths;
 
 interface Props {
   page: Page<ProductoResumen>;
+  /** Tallas de todas las páginas del listado, para el filtro. */
+  grupos: GrupoTallas[];
 }
 
-const { page } = Astro.props;
+const { page, grupos } = Astro.props;
 const hrefFor = (n: number) => `${rutas.novedades}${n > 1 ? `/${n}` : ""}`;
 const title =
   page.currentPage > 1 ? `Novedades, página ${page.currentPage}` : "Novedades";
@@ -38,21 +44,19 @@ const title =
 
     <div class="mt-10 lg:mt-12">
       {page.data.length > 0 ? (
-        <ProductGrid productos={page.data} eagerCount={4} />
+        <ProductList
+          productos={page.data}
+          grupos={grupos}
+          currentPage={page.currentPage}
+          lastPage={page.lastPage}
+          hrefFor={hrefFor}
+        />
       ) : (
         <EmptyState
           title="Todavía no hay prendas publicadas"
           description="Estamos preparando la colección. Vuelve pronto."
         />
       )}
-    </div>
-
-    <div class="mt-16">
-      <Pagination
-        currentPage={page.currentPage}
-        lastPage={page.lastPage}
-        hrefFor={hrefFor}
-      />
     </div>
   </div>
 </BaseLayout>

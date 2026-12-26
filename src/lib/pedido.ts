@@ -62,6 +62,20 @@ export async function revisarBolsa(lines: BagLine[]): Promise<Revision | null> {
   }
 }
 
+const detalle = (l: BagLine) =>
+  [l.nombre, l.valores.join(" / ")].filter(Boolean).join(" — ");
+
+/** Consulta por prendas agotadas, cuando en la bolsa no queda nada que pedir. */
+export function mensajeConsulta(lines: BagLine[]): string {
+  return [
+    "Hola NEEMA, me interesan estas prendas que aparecen agotadas:",
+    "",
+    ...lines.map((l) => `- ${detalle(l)} (SKU: ${l.sku})`),
+    "",
+    "¿Van a volver o tienen algo parecido?",
+  ].join("\n");
+}
+
 /** Mensaje del pedido (docs/PAGES.md §5.6): texto plano, legible por quien atiende. */
 export function mensajePedido(
   lines: BagLine[],
@@ -70,8 +84,6 @@ export function mensajePedido(
   const pedido = lines.filter((l) => !l.agotado);
   const agotadas = lines.filter((l) => l.agotado);
   const total = pedido.reduce((suma, l) => suma + l.precio * l.cantidad, 0);
-  const detalle = (l: BagLine) =>
-    [l.nombre, l.valores.join(" / ")].filter(Boolean).join(" — ");
 
   const partes = [
     "Hola NEEMA, quiero hacer este pedido:",
@@ -90,6 +102,10 @@ export function mensajePedido(
   partes.push("", "¿Me confirman la disponibilidad y la forma de pago?");
   // El formato de moneda usa espacio duro; WhatsApp lo muestra mejor como espacio.
   return partes.join("\n").replace(/\u00a0/g, " ");
+}
+
+export function urlConsulta(lines: BagLine[]): string | null {
+  return whatsappUrl(mensajeConsulta(lines));
 }
 
 export function urlPedido(

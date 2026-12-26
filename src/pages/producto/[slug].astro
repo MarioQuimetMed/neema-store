@@ -6,10 +6,11 @@ import ProductDetail from "@/components/producto/ProductDetail";
 import Breadcrumb from "@/components/ui/Breadcrumb.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { mapLimit } from "@/lib/async";
-import { rutaHasta } from "@/lib/categorias";
+import { fotoLigera } from "@/lib/fotos";
+import { relacionadosDe, rutaHasta } from "@/lib/categorias";
 import { rutas } from "@/lib/rutas";
 import { getCategorias, getProducto, getProductos } from "@/services/catalogo";
-import type { ProductoPublico } from "@/types/catalogo";
+import type { ProductoFicha, ProductoPublico } from "@/types/catalogo";
 
 export const getStaticPaths = (async () => {
   const productos = await getProductos();
@@ -28,6 +29,16 @@ interface Props {
 const { producto } = Astro.props;
 const [arbol, todos] = await Promise.all([getCategorias(), getProductos()]);
 
+const ficha: ProductoFicha = {
+  ...producto,
+  imagenes: await Promise.all(
+    producto.imagenes.map(async (imagen) => ({
+      ...imagen,
+      foto: await fotoLigera(imagen.url),
+    })),
+  ),
+};
+
 const breadcrumb = [
   { label: "Inicio", href: rutas.inicio },
   ...rutaHasta(arbol, producto.categoria.slug).map((c) => ({
@@ -37,12 +48,7 @@ const breadcrumb = [
   { label: producto.nombre, href: rutas.producto(producto.slug) },
 ];
 
-// "También te puede gustar": primero la misma categoría, luego lo más nuevo.
-const otros = todos.filter((p) => p.slug !== producto.slug);
-const relacionados = [
-  ...otros.filter((p) => p.categoria.slug === producto.categoria.slug),
-  ...otros.filter((p) => p.categoria.slug !== producto.categoria.slug),
-].slice(0, 4);
+const relacionados = relacionadosDe(producto, todos, arbol, 4);
 
 const textoPlano = producto.descripcion?.replace(/\s+/g, " ").trim();
 const description = textoPlano
@@ -96,7 +102,7 @@ const jsonLd = {
       <Breadcrumb items={breadcrumb} />
     </div>
 
-    <ProductDetail client:load producto={producto}>
+    <ProductDetail client:load producto={ficha}>
       {(producto.descripcion || especificaciones.length > 0) && (
         <div class="mt-10 divide-y divide-border border-y border-border">
           {producto.descripcion && (

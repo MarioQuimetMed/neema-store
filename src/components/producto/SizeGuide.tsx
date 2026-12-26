@@ -5,9 +5,12 @@ import { useRef } from "react";
 export default function SizeGuide({
   guia,
   producto,
+  consulta,
 }: {
   guia: string;
   producto: string;
+  /** Enlace a WhatsApp para preguntar por la talla, si hay número. */
+  consulta: string | null;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const esImagen = /^https?:\/\//.test(guia.trim());
@@ -18,7 +21,7 @@ export default function SizeGuide({
         type="button"
         onClick={() => dialog.current?.showModal()}
         aria-haspopup="dialog"
-        className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+        className="-my-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
       >
         Guía de tallas
       </button>
@@ -53,6 +56,19 @@ export default function SizeGuide({
           ) : (
             <p className="text-sm leading-relaxed whitespace-pre-line tabular-nums">
               {guia}
+            </p>
+          )}
+          {consulta && (
+            <p className="mt-6 border-t border-hairline pt-3 text-sm">
+              ¿Dudas con tu talla?{" "}
+              <a
+                href={consulta}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+              >
+                Escríbenos por WhatsApp
+              </a>
             </p>
           )}
         </div>

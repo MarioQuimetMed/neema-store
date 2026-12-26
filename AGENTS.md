@@ -23,7 +23,7 @@ Antes de crear o estilizar UI, o de consumir la API, lee:
 - [docs/BACKEND.md](docs/BACKEND.md): contrato del catálogo público de
   `neema-backend` y cambios propuestos.
 - [docs/adr/](docs/adr/): decisiones (estático con islas en vivo, pedido por
-  WhatsApp).
+  WhatsApp, fotos livianas en el build).
 - [docs/REFERENCES.md](docs/REFERENCES.md): fuentes de diseño consultadas.
 
 Reglas:
@@ -34,6 +34,9 @@ Reglas:
   fuente.
 - Solo tokens semánticos (sin hex sueltos), solo iconos Lucide y movimiento solo
   con CSS.
+- Las fotos del catálogo pasan por `src/lib/fotos.ts`; no se muestra la original
+  si hay versión liviana.
+- Validar con `pnpm check`, `pnpm test` y `pnpm format:check`.
 - Textos en español de Bolivia, con tuteo y lenguaje neutro en género.
 
 ## Documentation

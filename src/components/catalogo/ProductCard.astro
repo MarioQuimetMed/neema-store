@@ -1,16 +1,22 @@
 ---
 import { formatRango } from "@/lib/format";
+import { fotoLigera } from "@/lib/fotos";
 import { rutas } from "@/lib/rutas";
 import type { ProductoResumen } from "@/types/catalogo";
+import ColorDots from "./ColorDots";
 
 interface Props {
   producto: ProductoResumen;
   /** Solo la primera fila visible carga de inmediato (DESIGN.md §ProductCard). */
   eager?: boolean;
+  /** Nivel del título: 2 si la lista va directo bajo el `h1`. */
+  nivel?: 2 | 3;
 }
 
-const { producto, eager = false } = Astro.props;
+const { producto, eager = false, nivel = 3 } = Astro.props;
+const Titulo = `h${nivel}` as const;
 const precio = formatRango(producto.precioDesde, producto.precioHasta);
+const foto = producto.imagenUrl && (await fotoLigera(producto.imagenUrl));
 ---
 
 <!-- Toda la tarjeta es un solo enlace: sin zonas muertas (Fitts). -->
@@ -18,7 +24,8 @@ const precio = formatRango(producto.precioDesde, producto.precioHasta);
   <div class="relative aspect-product overflow-hidden bg-muted">
     {producto.imagenUrl && (
       <img
-        src={producto.imagenUrl}
+        src={foto ? foto.src : producto.imagenUrl}
+        srcset={foto ? foto.srcset : undefined}
         alt=""
         width="800"
         height="1000"
@@ -36,12 +43,13 @@ const precio = formatRango(producto.precioDesde, producto.precioHasta);
     )}
   </div>
   <div class="mt-3 space-y-1">
-    <h3 class="line-clamp-2 text-sm underline-offset-4 group-hover:underline">
+    <Titulo class="line-clamp-2 text-sm underline-offset-4 group-hover:underline">
       {producto.nombre}
-    </h3>
+    </Titulo>
     <p class="text-sm font-medium tabular-nums">
       {precio}
       {!producto.disponible && <span class="sr-only">, agotado</span>}
     </p>
+    <ColorDots colores={producto.colores} />
   </div>
 </a>

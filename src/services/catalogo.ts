@@ -1,5 +1,6 @@
 import { PUBLIC_USE_MOCKS } from "astro:env/client";
 import { ApiError, apiGet } from "@/lib/api";
+import { completar } from "@/lib/resumen";
 import { mockCategorias } from "@/mocks/categorias";
 import { mockFichas, mockProductos } from "@/mocks/productos";
 import type { Page } from "@/types/api";
@@ -63,7 +64,7 @@ export const getProductos = cached<ProductoResumen[]>(async () => {
       `/catalogo/producto?limit=${API_PAGE_SIZE}&page=${page}`,
       { retries },
     );
-    productos.push(...data);
+    productos.push(...data.map(completar));
     if (!meta.hasNextPage) return productos;
   }
 });

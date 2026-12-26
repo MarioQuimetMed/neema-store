@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { tituloDeGrupo } from "@/lib/tallas";
 import type { EstadoValor } from "@/lib/variantes";
 import type { OpcionPublica } from "@/types/catalogo";
 
@@ -38,10 +39,7 @@ export default function OptionPicker({
 }: Props) {
   const esColor =
     opcion.codigo === "COLOR" && opcion.valores.every((v) => v.colorHex);
-  // El grupo solo aporta si no es obvio: "Talla (EU)" sí, "Talla (ALFA)" no.
-  const titulo = ["GENERAL", "ALFA"].includes(opcion.grupo)
-    ? opcion.nombre
-    : `${opcion.nombre} (${opcion.grupo})`;
+  const titulo = tituloDeGrupo(opcion.nombre, opcion.grupo);
   const elegido = opcion.valores.find((v) => v.id === seleccionado);
   const labelId = `opcion-${opcion.id}-label`;
   const errorId = `opcion-${opcion.id}-error`;

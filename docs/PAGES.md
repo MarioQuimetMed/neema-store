@@ -142,12 +142,15 @@ Secciones:
    - número de productos ("32 prendas").
 3. **Subcategorías:** chips pill con los hijos directos ("Manga corta", "Manga
    larga"). Con scroll horizontal en móvil.
-4. **Barra de herramientas** (fase 2):
-   - orden ("Más nuevos", "Precio") y "Ocultar agotados";
-   - como mucho 2 controles visibles (Hick);
-   - su estado va en la URL;
-   - con el catálogo pequeño, se filtra en el navegador sobre los datos de la
-     página.
+4. **Filtro por talla** (`SizeFilter`, si el listado tiene más de una talla):
+   - se pueden elegir varias; van en la URL (`?talla=m,38`);
+   - cubre todo el listado, no solo la página actual, y pregunta a la API qué
+     prendas tienen **stock ahora** en alguna de ellas. No se usan los datos del
+     build porque la tienda no se publica al cambiar el stock;
+   - la ficha se abre con la talla puesta si la prenda tiene una sola de las
+     elegidas;
+   - orden y "Ocultar agotados" quedan para después (como mucho 2 controles,
+     Hick).
 5. **`ProductGrid`** con `ProductCard`.
 6. **Paginación.**
 7. **Vacío:** "Todavía no hay prendas en esta categoría", con un enlace a la
@@ -178,7 +181,7 @@ Secciones:
 agregue a la bolsa con confianza.
 
 Composición en escritorio (galería de 7 columnas a la izquierda, panel de 5
-columnas sticky a la derecha):
+columnas sticky a la derecha; en tablet, mitad y mitad desde 768 px):
 
 1. **Breadcrumb** (encima, a todo el ancho).
 2. **`ProductGallery`** (izquierda):
@@ -187,7 +190,9 @@ columnas sticky a la derecha):
    - se filtran por el color elegido: las de ese `opcionValorId` primero y luego
      las generales (`null`);
    - la primera imagen es `eager`;
-   - al pulsar una imagen se abre a pantalla completa (opcional).
+   - al pulsar una imagen se abre a pantalla completa;
+   - si el color no tiene fotos ni hay generales, se muestran las de otros
+     colores con un aviso (DESIGN.md §ProductGallery).
 3. **Panel de compra** (derecha, sticky):
    - `label` con la marca o la categoría;
    - nombre en `product-name` (Bodoni, el `h1`);
@@ -203,7 +208,9 @@ columnas sticky a la derecha):
    - `descripcion` y `especificaciones` como lista de definición (Material,
      Composición, Cuidado…);
    - un acordeón si hay más de 3 bloques.
-5. **También te puede gustar:** 4 productos de la misma categoría (del build).
+5. **También te puede gustar:** hasta 4 productos de la misma sección (Mujer,
+   Hombre…), del build: primero los disponibles y, entre ellos, los de categoría
+   más cercana.
 
 **Comportamiento:**
 
@@ -211,6 +218,8 @@ columnas sticky a la derecha):
   compartida abre con esa variante elegida.
 - **Selección inicial:**
   - se elige el primer color con alguna variante disponible;
+  - si se llega con talla y sin color, y el color sugerido está agotado en ella,
+    se sugiere el primero que la tiene;
   - la talla no se preselecciona salvo que sea única (evita pedir una talla
     equivocada).
 - **Variante resuelta:** `variantes.find(v => v.valoresIds` coincide con los
@@ -254,17 +263,19 @@ columnas sticky a la derecha):
 
 ### 5.4 Novedades (`/novedades`)
 
-- Lo mismo que la categoría, pero con todos los productos en orden DESC.
+- Lo mismo que la categoría, con el filtro por talla, pero con todos los
+  productos en orden DESC.
 - Encabezado "Novedades" en Bodoni.
 - Es el destino de "Ver colección" del hero.
 
 ### 5.5 Búsqueda (`/buscar?q=`)
 
-**Objetivo:** encontrar una prenda por nombre o marca.
+**Objetivo:** encontrar una prenda por nombre, marca, categoría, color o talla.
 
 - Campo de búsqueda grande (16 px como mínimo y `type="search"`); la búsqueda se
   lanza al enviar y, con debounce de 300 ms, al escribir.
 - **Resultados en vivo** (isla) con `GET /producto?search=…`, en la misma grilla.
+  Las portadas livianas salen de `/fotos.json` ([ADR 0003](adr/0003-fotos-livianas-en-el-build.md)).
 - El estado va en la URL (`?q=`), así que se puede compartir y el botón atrás
   funciona.
 - **Estados:**
@@ -290,7 +301,7 @@ columnas sticky a la derecha):
   La línea guarda:
   - `varianteId`, `productoSlug`, `nombre`;
   - los valores elegidos (texto);
-  - `sku`, `precio` (el visto), `imagenUrl` y `cantidad`.
+  - `sku`, `precio` (el visto), `imagenUrl`, `miniaturaUrl` y `cantidad`.
 - **Al pulsar "Pedir por WhatsApp":**
   1. Se revalidan en vivo los precios y la disponibilidad de todas las líneas.
   2. Si algo cambió (precio distinto, agotado o ya no existe), se marca en su

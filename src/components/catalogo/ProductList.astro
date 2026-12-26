@@ -1,0 +1,48 @@
+---
+import Pagination from "@/components/ui/Pagination.astro";
+import type { GrupoTallas } from "@/lib/tallas";
+import type { ProductoResumen } from "@/types/catalogo";
+import ProductGrid from "./ProductGrid.astro";
+import SizeFilter from "./SizeFilter";
+
+interface Props {
+  productos: ProductoResumen[];
+  grupos: GrupoTallas[];
+  /** Slug de la categoría; sin él, todo el catálogo. */
+  categoria?: string;
+  currentPage: number;
+  lastPage: number;
+  hrefFor: (page: number) => string;
+}
+
+const { productos, grupos, categoria, currentPage, lastPage, hrefFor } =
+  Astro.props;
+// Con una sola talla no hay nada que elegir.
+const conFiltro = grupos.flatMap(({ tallas }) => tallas).length > 1;
+---
+
+{conFiltro ? (
+  <SizeFilter client:load grupos={grupos} categoria={categoria}>
+    <Fragment>
+      <ProductGrid productos={productos} eagerCount={4} nivel={2} />
+      <div class="mt-16">
+        <Pagination
+          currentPage={currentPage}
+          lastPage={lastPage}
+          hrefFor={hrefFor}
+        />
+      </div>
+    </Fragment>
+  </SizeFilter>
+) : (
+  <>
+    <ProductGrid productos={productos} eagerCount={4} nivel={2} />
+    <div class="mt-16">
+      <Pagination
+        currentPage={currentPage}
+        lastPage={lastPage}
+        hrefFor={hrefFor}
+      />
+    </div>
+  </>
+)}

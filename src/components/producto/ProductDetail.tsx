@@ -5,6 +5,7 @@ import { getVariantesEnVivo } from "@/lib/en-vivo";
 import { formatPrecio, formatRango } from "@/lib/format";
 import {
   aplicarSeleccionAUrl,
+  conColorDisponible,
   estadoValor,
   imagenesParaColor,
   indiceColor,
@@ -12,12 +13,13 @@ import {
   resolverVariante,
   seleccionDesdeUrl,
   seleccionInicial,
+  sonDeOtroColor,
   valoresElegidos,
   type Seleccion,
 } from "@/lib/variantes";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { addToBag, openBag } from "@/stores/bag";
-import type { ProductoPublico, VariantePublica } from "@/types/catalogo";
+import type { ProductoFicha, VariantePublica } from "@/types/catalogo";
 import OptionPicker from "./OptionPicker";
 import ProductGallery from "./ProductGallery";
 import SizeGuide from "./SizeGuide";
@@ -30,7 +32,7 @@ const LIVE_TIMEOUT = 6000;
 type Live = "checking" | "ok" | "failed";
 
 interface Props {
-  producto: ProductoPublico;
+  producto: ProductoFicha;
   /** Descripción y especificaciones (HTML estático de Astro). */
   children?: ReactNode;
 }
@@ -51,16 +53,21 @@ export default function ProductDetail({ producto, children }: Props) {
   const [mostrarConsultando, setMostrarConsultando] = useState(false);
   const [faltante, setFaltante] = useState<number | null>(null);
   const [anuncio, setAnuncio] = useState("");
-  const [barraVisible, setBarraVisible] = useState(false);
+  const [botonArriba, setBotonArriba] = useState(false);
+  const [pieVisible, setPieVisible] = useState(false);
+  const barraVisible = botonArriba && !pieVisible;
   const boton = useRef<HTMLDivElement>(null);
+  /** El color es una sugerencia: ni la URL ni la persona lo eligieron. */
+  const colorSugerido = useRef(false);
 
   // URL → selección (el HTML estático no conoce la query): ?color=negro&talla=m
   useEffect(() => {
-    const desdeUrl = seleccionDesdeUrl(
-      producto,
-      new URLSearchParams(window.location.search),
-      seleccion,
-    );
+    const params = new URLSearchParams(window.location.search);
+    colorSugerido.current = params.has("talla") && !params.has("color");
+    const pedida = seleccionDesdeUrl(producto, params, seleccion);
+    const desdeUrl = colorSugerido.current
+      ? conColorDisponible(producto, producto.variantes, pedida)
+      : pedida;
     if (desdeUrl.some((id, i) => id !== seleccion[i])) setSeleccion(desdeUrl);
     // Solo al montar.
   }, []);
@@ -105,6 +112,9 @@ export default function ProductDetail({ producto, children }: Props) {
             v.disponible !== producto.variantes[i]!.disponible,
         );
         setVariantes(nuevas);
+        if (colorSugerido.current) {
+          setSeleccion((s) => conColorDisponible(producto, nuevas, s));
+        }
         setLive("ok");
         if (cambio) setAnuncio("Actualizamos el precio y la disponibilidad.");
       })
@@ -130,10 +140,21 @@ export default function ProductDetail({ producto, children }: Props) {
     // detecta aunque un scroll rápido salte de debajo a arriba sin pasar por
     // la pantalla.
     const observer = new IntersectionObserver(
-      (entries) => setBarraVisible(!entries.at(-1)!.isIntersecting),
+      (entries) => setBotonArriba(!entries.at(-1)!.isIntersecting),
       { rootMargin: "0px 0px 100000px 0px" },
     );
     observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // La barra se retira al llegar al pie de página, para no tapar sus enlaces.
+  useEffect(() => {
+    const pie = document.getElementById("site-footer");
+    if (!pie) return;
+    const observer = new IntersectionObserver((entries) =>
+      setPieVisible(entries.at(-1)!.isIntersecting),
+    );
+    observer.observe(pie);
     return () => observer.disconnect();
   }, []);
 
@@ -143,6 +164,8 @@ export default function ProductDetail({ producto, children }: Props) {
     () => imagenesParaColor(producto.imagenes, colorId),
     [producto.imagenes, colorId],
   );
+
+  const otroColor = sonDeOtroColor(imagenes, colorId);
 
   const variante = resolverVariante(variantes, seleccion);
   const { desde, hasta } = rangoPrecios(variantes);
@@ -163,6 +186,7 @@ export default function ProductDetail({ producto, children }: Props) {
   );
 
   const elegir = (indice: number, valorId: number) => {
+    colorSugerido.current = false;
     setSeleccion((actual) =>
       actual.map((id, i) => (i === indice ? valorId : id)),
     );
@@ -196,7 +220,11 @@ export default function ProductDetail({ producto, children }: Props) {
       valores,
       sku: variante.sku,
       precio: variante.precio,
-      imagenUrl: imagenes[0]?.url ?? null,
+      // Una foto de otro color en la bolsa haría dudar de lo que se pide.
+      imagenUrl: otroColor ? null : (imagenes[0]?.url ?? null),
+      miniaturaUrl: otroColor
+        ? undefined
+        : imagenes[0]?.foto?.srcset.split(" ")[0],
       query: aplicarSeleccionAUrl(
         producto,
         seleccion,
@@ -244,19 +272,21 @@ export default function ProductDetail({ producto, children }: Props) {
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16">
-      <div className="-mx-4 md:-mx-6 lg:col-span-7 lg:mx-0">
+    <div className="md:grid md:grid-cols-2 md:gap-x-8 lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16">
+      <div className="-mx-4 min-w-0 md:mx-0 lg:col-span-7">
         <ProductGallery
           imagenes={imagenes}
           colorKey={colorId}
           altBase={
-            colorNombre ? `${producto.nombre}, ${colorNombre}` : producto.nombre
+            colorNombre && !otroColor
+              ? `${producto.nombre}, ${colorNombre}`
+              : producto.nombre
           }
         />
       </div>
 
-      <div className="mt-8 lg:col-span-5 lg:mt-0">
-        <div className="lg:sticky lg:top-24">
+      <div className="mt-8 min-w-0 md:mt-0 lg:col-span-5">
+        <div className="md:sticky md:top-24">
           <p className="text-label text-muted-foreground uppercase">
             {producto.categoria.nombre}
           </p>
@@ -284,6 +314,9 @@ export default function ProductDetail({ producto, children }: Props) {
                       <SizeGuide
                         guia={producto.guiaTallas}
                         producto={producto.nombre}
+                        consulta={whatsappUrl(
+                          `Hola NEEMA, tengo una duda con la talla de ${producto.nombre}.`,
+                        )}
                       />
                     ) : undefined
                   }
@@ -291,6 +324,15 @@ export default function ProductDetail({ producto, children }: Props) {
               ))}
             </div>
           )}
+
+          <p role="status" className="text-sm text-muted-foreground">
+            {otroColor && (
+              <span className="mt-6 block">
+                Aún no hay fotos en {colorNombre}. Las que ves son de otro
+                color.
+              </span>
+            )}
+          </p>
 
           <div className="mt-8 min-h-5 text-sm">
             {live === "checking" && mostrarConsultando ? (

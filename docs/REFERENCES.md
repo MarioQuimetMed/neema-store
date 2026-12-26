@@ -9,7 +9,7 @@ Estados posibles:
 - **No accesible:** se intentó y no se pudo leer; no se inventa su contenido.
 - **Pendiente:** sugerida para explorar.
 
-Última revisión: 2026-12-06.
+Última revisión: 2026-12-26.
 
 ## 1. Marca (fuente primaria)
 
@@ -141,3 +141,15 @@ Para explorar antes de diseñar el hero y la ficha. No se calca ningún sitio.
 
 Las capturas que se tomen se guardan en `docs/references/` con el nombre del
 sitio y la fecha, y aquí se anota qué se toma de cada una.
+
+## 8. Diseño de e-commerce para ropa
+
+**Estado:** consultadas. Lo aprovechable está combinado, con palabras propias y
+con la fuente de cada regla, en
+[`books/ecommerce-ropa.md`](books/ecommerce-ropa.md): Baymard, Nielsen Norman,
+checkout-page, Medusa, finsilabs, WooCommerce, un análisis de UNIQLO y un sistema
+de diseño de una marca de ropa.
+
+**Descartado:** pago en línea, cupones, cuentas, reseñas, sellos de envío y
+devoluciones, urgencia de stock y la identidad visual de otras marcas. El detalle
+está en la misma guía.

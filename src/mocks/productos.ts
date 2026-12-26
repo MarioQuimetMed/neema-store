@@ -326,6 +326,7 @@ export const mockProductos: ProductoResumen[] = mockFichas.map(
     precioHasta,
     disponible,
     imagenes,
+    opciones,
   }) => ({
     id,
     nombre,
@@ -336,5 +337,18 @@ export const mockProductos: ProductoResumen[] = mockFichas.map(
     precioHasta,
     disponible,
     imagenUrl: imagenes[0]?.url ?? null,
+    colores: opciones
+      .filter((o) => o.codigo === "COLOR")
+      .flatMap((o) => o.valores),
+    tallas: opciones
+      .filter((o) => o.codigo === "TALLA")
+      .flatMap(({ grupo, valores }) =>
+        valores.map(({ id: valorId, valor }, orden) => ({
+          id: valorId,
+          valor,
+          grupo,
+          orden,
+        })),
+      ),
   }),
 );

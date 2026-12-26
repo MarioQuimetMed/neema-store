@@ -1,4 +1,5 @@
 ---
+import { fotoLigera } from "@/lib/fotos";
 import { rutas } from "@/lib/rutas";
 
 export interface Tile {
@@ -11,7 +12,12 @@ interface Props {
   tiles: Tile[];
 }
 
-const { tiles } = Astro.props;
+const tiles = await Promise.all(
+  Astro.props.tiles.map(async (tile) => ({
+    ...tile,
+    foto: tile.imagenUrl ? await fotoLigera(tile.imagenUrl) : null,
+  })),
+);
 const columnas =
   tiles.length === 3
     ? "md:grid-cols-3"
@@ -37,7 +43,8 @@ const columnas =
           <div class="aspect-product overflow-hidden bg-muted">
             {tile.imagenUrl && (
               <img
-                src={tile.imagenUrl}
+                src={tile.foto?.src ?? tile.imagenUrl}
+                srcset={tile.foto?.srcset}
                 alt=""
                 width="800"
                 height="1000"

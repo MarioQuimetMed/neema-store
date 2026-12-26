@@ -1,13 +1,13 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
-import ProductGrid from "@/components/catalogo/ProductGrid.astro";
+import ProductList from "@/components/catalogo/ProductList.astro";
 import Breadcrumb from "@/components/ui/Breadcrumb.astro";
 import EmptyState from "@/components/ui/EmptyState.astro";
-import Pagination from "@/components/ui/Pagination.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { aplanar, rutaHasta, slugsDeRama } from "@/lib/categorias";
 import { contarPrendas } from "@/lib/format";
 import { rutas } from "@/lib/rutas";
+import { tallasDeListado, type GrupoTallas } from "@/lib/tallas";
 import {
   LISTADO_PAGE_SIZE,
   getCategorias,
@@ -27,7 +27,11 @@ export const getStaticPaths = (async ({ paginate }) => {
     const deLaRama = productos.filter((p) => rama.has(p.categoria.slug));
     return paginate(deLaRama, {
       params: { slug: categoria.slug },
-      props: { categoria, ruta: rutaHasta(arbol, categoria.slug) },
+      props: {
+        categoria,
+        ruta: rutaHasta(arbol, categoria.slug),
+        grupos: tallasDeListado(deLaRama),
+      },
       pageSize: LISTADO_PAGE_SIZE,
     });
   });
@@ -35,11 +39,13 @@ export const getStaticPaths = (async ({ paginate }) => {
 
 interface Props {
   page: Page<ProductoResumen>;
+  /** Tallas de todas las páginas del listado, para el filtro. */
+  grupos: GrupoTallas[];
   categoria: CategoriaPublica;
   ruta: CategoriaPublica[];
 }
 
-const { page, categoria, ruta } = Astro.props;
+const { page, grupos, categoria, ruta } = Astro.props;
 const padre = ruta.at(-2);
 const hrefFor = (n: number) =>
   `${rutas.categoria(categoria.slug)}${n > 1 ? `/${n}` : ""}`;
@@ -106,7 +112,14 @@ const jsonLd = {
 
     <div class="mt-10 lg:mt-12">
       {page.data.length > 0 ? (
-        <ProductGrid productos={page.data} eagerCount={4} />
+        <ProductList
+          productos={page.data}
+          grupos={grupos}
+          categoria={categoria.slug}
+          currentPage={page.currentPage}
+          lastPage={page.lastPage}
+          hrefFor={hrefFor}
+        />
       ) : (
         <EmptyState
           title="Todavía no hay prendas en esta categoría"
@@ -121,14 +134,6 @@ const jsonLd = {
           }
         />
       )}
-    </div>
-
-    <div class="mt-16">
-      <Pagination
-        currentPage={page.currentPage}
-        lastPage={page.lastPage}
-        hrefFor={hrefFor}
-      />
     </div>
   </div>
 </BaseLayout>

@@ -2,7 +2,12 @@ import { useStore } from "@nanostores/react";
 import { MessageCircle, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatPrecio } from "@/lib/format";
-import { revisarBolsa, urlPedido, type Cambio } from "@/lib/pedido";
+import {
+  revisarBolsa,
+  urlConsulta,
+  urlPedido,
+  type Cambio,
+} from "@/lib/pedido";
 import { rutas } from "@/lib/rutas";
 import {
   $bag,
@@ -145,6 +150,7 @@ export default function BagContents({ activa, onNavigate }: Props) {
 
   const pedibles = lines.filter((l) => !l.agotado);
   const nCambios = cambios.size;
+  const hrefConsulta = pedibles.length === 0 ? urlConsulta(lines) : null;
   const href = urlPedido(lines, { porConfirmar: estado === "fallo" });
 
   return (
@@ -221,6 +227,41 @@ export default function BagContents({ activa, onNavigate }: Props) {
               </button>
             )}
           </div>
+        ) : pedibles.length === 0 ? (
+          <>
+            <p className="font-medium">
+              {lines.length === 1
+                ? "La prenda de tu bolsa está agotada"
+                : "Las prendas de tu bolsa están agotadas"}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {hrefConsulta
+                ? "Pregúntanos si van a volver o mira lo último que llegó."
+                : "Mira lo último que llegó."}
+            </p>
+            {hrefConsulta && (
+              <a
+                href={hrefConsulta}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary mt-4 h-13 w-full"
+              >
+                <MessageCircle
+                  className="size-5"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                Consultar por WhatsApp
+              </a>
+            )}
+            <a
+              href={rutas.novedades}
+              onClick={onNavigate}
+              className="mt-2 flex min-h-11 items-center justify-center text-sm font-medium underline underline-offset-4"
+            >
+              Ver novedades
+            </a>
+          </>
         ) : (
           <>
             <div className="flex items-baseline justify-between">
@@ -232,7 +273,7 @@ export default function BagContents({ activa, onNavigate }: Props) {
             <p className="mt-1 text-sm text-muted-foreground">
               Coordinamos el pago por WhatsApp.
             </p>
-            {href && pedibles.length > 0 ? (
+            {href ? (
               <a
                 href={href}
                 target="_blank"
@@ -252,9 +293,7 @@ export default function BagContents({ activa, onNavigate }: Props) {
               </a>
             ) : (
               <p className="mt-4 text-sm text-muted-foreground">
-                {pedibles.length === 0
-                  ? "Las prendas de tu bolsa están agotadas. Quítalas o consúltanos por WhatsApp."
-                  : "Por ahora no podemos recibir pedidos por WhatsApp desde la web."}
+                Por ahora no podemos recibir pedidos por WhatsApp desde la web.
               </p>
             )}
             {estado === "revisando" && (
@@ -294,7 +333,13 @@ function Linea({ line, cambio, resaltada, onQuitar, onNavigate }: LineaProps) {
         <span className="block aspect-product w-20 overflow-hidden bg-muted">
           {line.imagenUrl && (
             <img
-              src={line.imagenUrl}
+              src={line.miniaturaUrl ?? line.imagenUrl}
+              onError={(event) => {
+                // La miniatura es de una publicación anterior: va la original.
+                const img = event.currentTarget;
+                if (line.miniaturaUrl && img.src !== line.imagenUrl)
+                  img.src = line.imagenUrl!;
+              }}
               alt=""
               width={80}
               height={100}
@@ -339,7 +384,7 @@ function Linea({ line, cambio, resaltada, onQuitar, onNavigate }: LineaProps) {
           <p className="mt-1 text-xs text-muted-foreground">
             {cambio?.tipo === "retirado"
               ? "Ya no está en la tienda. No entra en el pedido."
-              : "Se agotó. No entra en el pedido; te avisamos si vuelve."}
+              : "Se agotó. No entra en el pedido."}
           </p>
         )}
 
