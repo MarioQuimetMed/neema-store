@@ -1,0 +1,93 @@
+---
+import { MessageCircle } from "lucide-react";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { rutas } from "@/lib/rutas";
+import { tienda } from "@/lib/tienda";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+const whatsapp = whatsappUrl("Hola NEEMA, tengo una consulta:");
+
+// Solo se muestran los datos que la tienda ya confirmó (src/lib/tienda.ts).
+const datos = [
+  { titulo: "Horario de atención", texto: tienda.horario },
+  { titulo: "Dónde estamos", texto: tienda.ubicacion },
+  { titulo: "Zonas de entrega", texto: tienda.entregas },
+  { titulo: "Cambios", texto: tienda.cambios },
+].filter((dato) => dato.texto);
+---
+
+<BaseLayout
+  title="Contacto"
+  description="Escríbenos por WhatsApp para consultar por una prenda, tu talla o tu pedido."
+>
+  <div class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <h1 class="font-display text-title">Contacto</h1>
+    <p class="mt-4 max-w-measure text-lead text-muted-foreground">
+      ¿Tienes dudas sobre una prenda, tu talla o un pedido? Escríbenos y te
+      ayudamos.
+    </p>
+
+    {whatsapp ? (
+      <a
+        href={whatsapp}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-primary mt-8 h-13"
+      >
+        <MessageCircle
+          className="size-5"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        Escríbenos por WhatsApp
+      </a>
+    ) : (
+      <p class="mt-8 max-w-measure">
+        Por ahora no podemos recibir mensajes por WhatsApp desde la web.
+      </p>
+    )}
+
+    <dl class="mt-14 max-w-measure divide-y divide-border border-y border-border [&>div]:grid [&>div]:gap-2 [&>div]:py-6 sm:[&>div]:grid-cols-[12rem_1fr] sm:[&>div]:gap-6 [&_dd]:text-muted-foreground [&_dt]:font-medium">
+      <div>
+        <dt>Pedidos</dt>
+        <dd>
+          Agrega tus prendas a la bolsa y envíanos el pedido por WhatsApp.{" "}
+          <a
+            href={`${rutas.inicio}#como-comprar`}
+            class="text-foreground underline underline-offset-4"
+          >
+            Cómo comprar
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Pago</dt>
+        <dd>
+          Lo coordinamos contigo por WhatsApp, después de confirmar la
+          disponibilidad.
+        </dd>
+      </div>
+      {datos.map((dato) => (
+        <div>
+          <dt>{dato.titulo}</dt>
+          <dd>{dato.texto}</dd>
+        </div>
+      ))}
+      {tienda.instagram && (
+        <div>
+          <dt>Instagram</dt>
+          <dd>
+            <a
+              href={`https://www.instagram.com/${tienda.instagram}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-foreground underline underline-offset-4"
+            >
+              @{tienda.instagram}
+            </a>
+          </dd>
+        </div>
+      )}
+    </dl>
+  </div>
+</BaseLayout>

@@ -157,7 +157,16 @@ DTO: `dto/request/listar-variante-publica.dto.ts` y
 (`STORE_DEPLOY_HOOK_URL`, secreta) para que un build nuevo tome los cambios del
 catálogo. Solo ADMIN y la llama el panel de administración, no la tienda.
 Responde 202 si Cloudflare acepta; 503 si no hay hook configurado; 502 si
-Cloudflare falla; 429 si se pide más de una vez por minuto.
+Cloudflare falla; 429 si se pide más de una vez por minuto; 409 si la tienda ya
+está al día.
+
+### `GET /api/tienda/publicacion` (admin) y `/publicacion.json`
+
+Cada build de la tienda publica `/publicacion.json` con
+`{ catalogoLeidoEn: string | null }`: la fecha ISO en que empezó a leer el
+catálogo (`null` con datos de ejemplo). El backend lo lee desde `STORE_URL` y lo
+compara con el último cambio del catálogo en la auditoría; así el panel sabe si
+hay algo que publicar. Se sirve con `Cache-Control: no-store` (`public/_headers`).
 
 ## 3. Cómo los usa la tienda
 
@@ -235,8 +244,9 @@ en la tienda tras un rebuild.
 
 > **Implementado así:** botón manual. El backend expone
 > `POST /api/tienda/publicacion` (la URL del hook es secreta y no puede ir en el
-> frontend del admin). El disparo automático queda para después. Pendiente: el
-> botón en `neema-frontend` y la variable `STORE_DEPLOY_HOOK_URL` en Render.
+> frontend del admin). El botón está en el Panel de `neema-frontend` y se bloquea
+> si no hay cambios. El disparo automático queda para después. Pendiente:
+> `STORE_DEPLOY_HOOK_URL` y `STORE_URL` en Render.
 
 ### 4.3 Precio y disponibilidad de varias variantes (recomendado)
 

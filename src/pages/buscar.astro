@@ -1,0 +1,31 @@
+---
+import SearchResults from "@/components/buscar/SearchResults";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { rutas } from "@/lib/rutas";
+import { getCategorias } from "@/services/catalogo";
+
+const categorias = (await getCategorias()).map(({ nombre, slug }) => ({
+  nombre,
+  slug,
+}));
+---
+
+<BaseLayout
+  title="Buscar"
+  description="Busca tu prenda en NEEMA por nombre o marca."
+  noindex
+>
+  <div class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <h1 class="font-display text-title">Buscar</h1>
+    <SearchResults client:load categorias={categorias} />
+    <noscript>
+      <p>
+        La búsqueda necesita JavaScript. Puedes ver todas las prendas en{" "}
+        <a href={rutas.novedades} class="underline underline-offset-4">
+          Novedades
+        </a>
+        .
+      </p>
+    </noscript>
+  </div>
+</BaseLayout>

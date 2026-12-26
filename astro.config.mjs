@@ -16,7 +16,11 @@ export default defineConfig({
     allowedHosts: [".trycloudflare.com"],
   },
   output: "static",
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    // Las páginas con `noindex` no van en el sitemap.
+    sitemap({ filter: (page) => !/\/(buscar|bolsa)\/?$/.test(page) }),
+  ],
 
   env: {
     schema: {

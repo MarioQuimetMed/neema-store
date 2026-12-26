@@ -1,0 +1,48 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { rutas } from "@/lib/rutas";
+---
+
+<BaseLayout
+  title="Nosotros"
+  description="Conoce NEEMA: pocas prendas, bien elegidas, y una atención directa por WhatsApp."
+>
+  <article class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <h1>
+      <span class="block text-label text-muted-foreground uppercase">
+        Nosotros<span class="sr-only">:</span>
+      </span>
+      <span class="mt-4 block max-w-[18ch] font-display text-title">
+        Menos prendas, mejor elegidas.
+      </span>
+    </h1>
+
+    <div class="mt-10 max-w-measure lg:mt-14">
+      <img
+        src="/videos/hero-neema.webp"
+        alt="Detalle de la manga de una polera celeste"
+        width="768"
+        height="320"
+        fetchpriority="high"
+        class="w-full"
+      />
+      <p class="mt-10 text-lead">
+        <span translate="no">NEEMA</span> es una tienda de ropa en Bolivia.
+        Creemos en vestir con prendas de corte limpio, pensadas para todos los
+        días.
+      </p>
+      <p class="mt-6">
+        Por eso preferimos una colección corta a un catálogo interminable. Cada
+        prenda tiene su lugar y combina con lo que ya usas.
+      </p>
+      <p class="mt-6">
+        También cuidamos cómo compras: ves el precio y la disponibilidad desde
+        el principio, eliges con calma y hablas directamente con la tienda por
+        WhatsApp para coordinar tu pedido.
+      </p>
+      <a href={rutas.novedades} class="btn-primary mt-10">
+        Ver colección
+      </a>
+    </div>
+  </article>
+</BaseLayout>

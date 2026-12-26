@@ -1,0 +1,59 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { rutas } from "@/lib/rutas";
+import { getCategorias } from "@/services/catalogo";
+
+const enlaces = [
+  { label: "Novedades", href: rutas.novedades },
+  ...(await getCategorias()).map((c) => ({
+    label: c.nombre,
+    href: rutas.categoria(c.slug),
+  })),
+];
+---
+
+<BaseLayout title="Página no encontrada" noindex>
+  <div class="container-site pt-10 pb-16 lg:pt-14 lg:pb-24">
+    <h1 class="font-display text-title">No encontramos esta página</h1>
+    <p class="mt-4 max-w-measure text-lead text-muted-foreground">
+      Puede que el enlace haya cambiado o que la prenda ya no esté en la tienda.
+      Búscala por nombre o sigue por aquí.
+    </p>
+
+    <form
+      role="search"
+      action={rutas.buscar}
+      method="get"
+      class="mt-8 flex max-w-2xl gap-3"
+    >
+      <label for="buscar-404" class="sr-only">
+        Buscar por nombre o marca
+      </label>
+      <input
+        id="buscar-404"
+        name="q"
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="search"
+        placeholder="Nombre o marca"
+        class="input-search"
+      />
+      <button type="submit" class="btn-primary shrink-0">
+        Buscar
+      </button>
+    </form>
+
+    <nav aria-label="Colección" class="mt-10">
+      <ul class="flex flex-wrap gap-2">
+        {enlaces.map((enlace) => (
+          <li>
+            <a href={enlace.href} class="link-chip">
+              {enlace.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>

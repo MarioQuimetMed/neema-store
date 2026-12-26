@@ -186,8 +186,8 @@ export default function BagContents({ activa, onNavigate }: Props) {
           <div role="status">
             <p className="font-medium">Te abrimos WhatsApp con tu pedido.</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Envía el mensaje y coordinamos contigo el pago y la entrega. Tu
-              bolsa se queda guardada por si quieres ajustar algo.
+              Envía el mensaje y coordinamos contigo el pago. Tu bolsa se queda
+              guardada por si quieres ajustar algo.
             </p>
             {confirmarVaciar ? (
               <div className="mt-4 flex items-center gap-3 text-sm">
@@ -230,7 +230,7 @@ export default function BagContents({ activa, onNavigate }: Props) {
               </span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Coordinamos el pago y la entrega por WhatsApp.
+              Coordinamos el pago por WhatsApp.
             </p>
             {href && pedibles.length > 0 ? (
               <a

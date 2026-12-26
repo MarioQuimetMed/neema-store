@@ -14,6 +14,17 @@ const BUILD_RETRIES = 3;
 /** Máximo que acepta la API por página. */
 const API_PAGE_SIZE = 50;
 
+let primeraLectura: Date | undefined;
+
+/**
+ * Cuándo se empezó a leer el catálogo (ISO), o `null` con datos de ejemplo. Se
+ * toma antes de la primera petición: un cambio hecho durante el build queda
+ * como pendiente de publicar.
+ */
+export function leidoEn(): string | null {
+  return PUBLIC_USE_MOCKS ? null : (primeraLectura?.toISOString() ?? null);
+}
+
 /**
  * En el build cada recurso se pide una sola vez y lo comparten todas las
  * páginas; en dev se pide en cada render para ver los cambios del backend.
@@ -21,6 +32,7 @@ const API_PAGE_SIZE = 50;
 function cached<T>(load: () => Promise<T>): () => Promise<T> {
   let promise: Promise<T> | undefined;
   return () => {
+    primeraLectura ??= new Date();
     if (import.meta.env.DEV) return load();
     promise ??= load().catch((error: unknown) => {
       promise = undefined;

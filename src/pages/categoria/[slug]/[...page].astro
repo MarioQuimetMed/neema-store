@@ -95,10 +95,7 @@ const jsonLd = {
         <ul class="flex w-max gap-2 md:w-auto md:flex-wrap">
           {categoria.hijos.map((hijo) => (
             <li>
-              <a
-                href={rutas.categoria(hijo.slug)}
-                class="inline-flex h-11 items-center rounded-full border border-hairline bg-surface px-5 text-sm whitespace-nowrap transition-colors hover:border-input"
-              >
+              <a href={rutas.categoria(hijo.slug)} class="link-chip">
                 {hijo.nombre}
               </a>
             </li>

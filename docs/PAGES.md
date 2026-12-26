@@ -18,7 +18,7 @@ Inicio / Instagram / Google
    → Categoría  (o directo a la ficha desde un enlace compartido)
    → Ficha: elegir color → elegir talla → "Agregar a la bolsa"
    → Bolsa (drawer): revisar → "Pedir por WhatsApp"
-   → WhatsApp con el mensaje armado → la tienda confirma pago y entrega
+   → WhatsApp con el mensaje armado → la tienda confirma y coordina el pago
 ```
 
 ## 2. Mapa de rutas
@@ -112,7 +112,7 @@ Secciones, en orden:
 4. **Banda de marca** (`inverse`).
    - Una frase editorial en Bodoni y un enlace a "Nosotros".
 5. **Cómo comprar.**
-   - Tres pasos en texto ("Elige", "Pide por WhatsApp", "Recibe"). Sin iconos en
+   - Tres pasos en texto ("Elige", "Pide por WhatsApp", "Coordina"). Sin iconos en
      círculos.
    - Responde de antemano la duda de cómo se compra sin checkout.
 
@@ -198,7 +198,7 @@ columnas sticky a la derecha):
      - "Guía de tallas";
    - `LiveAvailability`: "Disponible" / "Agotado" / "Consultando…";
    - `AddToBag`: "Agregar a la bolsa";
-   - la nota "Pago y entrega coordinados por WhatsApp", en `caption`.
+   - la nota "Pago coordinado por WhatsApp", en `caption`.
 4. **Detalle** (debajo del panel o de la galería):
    - `descripcion` y `especificaciones` como lista de definición (Material,
      Composición, Cuidado…);
@@ -272,7 +272,8 @@ columnas sticky a la derecha):
   - cargando: skeleton de grilla;
   - sin resultados: "No encontramos «…»", con sugerencias de categorías;
   - error: reintentar.
-- `noindex`, porque las páginas de resultados no se indexan.
+- Los resultados cargan de 24 en 24 con "Ver más prendas".
+- `noindex` y fuera del sitemap, porque las páginas de resultados no se indexan.
 
 ### 5.6 Bolsa (`BagDrawer` + `/bolsa`)
 
@@ -283,7 +284,7 @@ columnas sticky a la derecha):
 - **Contenido:**
   - líneas (miniatura, nombre, "Color · Talla", precio, cantidad, quitar);
   - subtotal;
-  - nota de pago y entrega;
+  - nota de pago;
   - "Pedir por WhatsApp".
 - **Persistencia:** nanostores con `@nanostores/persistent`, clave `neema-bolsa`.
   La línea guarda:
@@ -309,7 +310,7 @@ columnas sticky a la derecha):
      SKU: JEAREC01-AZU-40
 
   Total: Bs 648,00
-  ¿Me confirman disponibilidad y forma de entrega?
+  ¿Me confirman la disponibilidad y la forma de pago?
   ```
 
 - **Si la API no responde al revalidar:** se envía igual con la nota "precios por
@@ -329,6 +330,8 @@ columnas sticky a la derecha):
 - **Contacto:**
   - WhatsApp (botón principal), Instagram, horario, ciudad y zonas de entrega, y
     la política de cambios;
+  - Instagram, horario, ubicación, entregas y cambios salen de
+    `src/lib/tienda.ts`; lo que está en `null` no se muestra;
   - sin formulario: el canal es WhatsApp.
 - **404:**
   - "No encontramos esta página", un buscador y los enlaces a novedades y a las

@@ -329,7 +329,7 @@ export default function ProductDetail({ producto, children }: Props) {
           )}
 
           <p className="mt-4 text-sm text-muted-foreground">
-            Pago y entrega coordinados por WhatsApp.
+            Pago coordinado por WhatsApp.
           </p>
 
           <p aria-live="polite" className="sr-only">

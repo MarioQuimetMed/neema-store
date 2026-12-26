@@ -194,7 +194,7 @@ components:
     textColor: "{colors.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.pill}"
-    height: 44px
+    height: 48px
 ---
 
 # DESIGN.md: sistema de diseño de NEEMA Store
@@ -551,7 +551,7 @@ significa un componente React hidratado.
   unitario, cantidad (− / +, botones de 44 px) y "Quitar" con opción de deshacer.
 - **Pie fijo:**
   - subtotal en `price-lg`;
-  - la nota "Coordinamos el pago y la entrega por WhatsApp";
+  - la nota "Coordinamos el pago por WhatsApp";
   - `button-whatsapp` "Pedir por WhatsApp", con el icono de mensaje de Lucide (no
     el logo de WhatsApp en verde).
 - **Al pedir:** se revalidan los precios y la disponibilidad en vivo. Si algo
@@ -603,6 +603,17 @@ significa un componente React hidratado.
   una frase. Sin iconos. `scroll-margin-top` para el header sticky.
 - **Ritmo:** las secciones sobre marfil llevan solo espaciado inferior para no
   sumar dos rellenos seguidos; la banda negra lleva `section-y` completo.
+
+### Búsqueda (`SearchResults`) y 404
+
+- **Campo** (`input-search`): pill de 48 px, la altura del `button-primary` que
+  lo acompaña, con borde `input` y texto de 16 px.
+- **Sugerencias:** enlaces en chip (`link-chip`), los mismos de las
+  subcategorías: 44 px, `surface` y borde `hairline`.
+- Los resultados usan la grilla y la tarjeta del catálogo, de 24 en 24, con "Ver
+  más prendas". El número de resultados se anuncia con `role="status"`; pasados
+  6 s se avisa que la búsqueda tarda.
+- La 404 usa el mismo campo y los mismos chips.
 
 ### SiteFooter
 

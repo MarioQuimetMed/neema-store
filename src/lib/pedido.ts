@@ -87,7 +87,7 @@ export function mensajePedido(
     partes.push("", "Si vuelven a tener stock, también me interesa:");
     partes.push(...agotadas.map((l) => `- ${detalle(l)} (SKU: ${l.sku})`));
   }
-  partes.push("", "¿Me confirman disponibilidad y forma de entrega?");
+  partes.push("", "¿Me confirman la disponibilidad y la forma de pago?");
   // El formato de moneda usa espacio duro; WhatsApp lo muestra mejor como espacio.
   return partes.join("\n").replace(/\u00a0/g, " ");
 }
